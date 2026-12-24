@@ -1,0 +1,2387 @@
+# SoTL Research Hub — código completo
+
+Crea la carpeta `sotl-research-hub`, y dentro cada archivo con la ruta indicada. Luego copia tus dos Excel a `data-source/` y sigue la sección de ejecución (al final, también en README.md).
+
+## Índice
+
+- `package.json`
+- `vite.config.js`
+- `index.html`
+- `.gitignore`
+- `README.md`
+- `docs/DIAGNOSTICO.md`
+- `scripts/excel_to_json.py`
+- `scripts/normalization_rules.json`
+- `scripts/requirements.txt`
+- `src/App.jsx`
+- `src/components/ActiveFilters.jsx`
+- `src/components/AdvancedFilters.jsx`
+- `src/components/EmptyState.jsx`
+- `src/components/ErrorState.jsx`
+- `src/components/Footer.jsx`
+- `src/components/Header.jsx`
+- `src/components/Icons.jsx`
+- `src/components/JournalCard.jsx`
+- `src/components/JournalGrid.jsx`
+- `src/components/JournalList.jsx`
+- `src/components/JournalParts.jsx`
+- `src/components/MultiSelect.jsx`
+- `src/components/Pagination.jsx`
+- `src/components/SearchBar.jsx`
+- `src/components/Statistics.jsx`
+- `src/components/Toolbar.jsx`
+- `src/data/schema.js`
+- `src/hooks/useJournals.js`
+- `src/main.jsx`
+- `src/styles.css`
+- `src/utils/filterJournals.js`
+- `src/utils/normalizeData.js`
+- `src/utils/text.js`
+- `tests/filterJournals.test.js`
+
+---
+
+
+## `package.json`
+
+````json
+{
+  "name": "sotl-research-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Repositorio de Revistas — Investigación en Docencia · SoTL (SoTL Research Hub)",
+  "type": "module",
+  "scripts": {
+    "data": "python scripts/excel_to_json.py",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
+````
+
+
+## `vite.config.js`
+
+````js
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// base './' => el build funciona en cualquier carpeta o subruta, sin rutas absolutas de tu equipo.
+export default defineConfig({
+  base: './',
+  plugins: [react()],
+});
+````
+
+
+## `index.html`
+
+````html
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Base de datos académica de revistas científicas en SoTL e investigación en educación superior." />
+    <meta name="theme-color" content="#170B20" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A52DD0'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h10' stroke='%23FFE500' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <title>Repositorio de Revistas — Investigación en Docencia · SoTL</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+````
+
+
+## `.gitignore`
+
+````
+node_modules
+dist
+__pycache__
+*.pyc
+~$*.xlsx
+.DS_Store
+````
+
+
+## `README.md`
+
+````markdown
+# SoTL Research Hub · Repositorio de Revistas — Investigación en Docencia · SoTL
+
+Página web para consultar, buscar, filtrar y ordenar revistas científicas de SoTL e investigación en educación superior. Autor: Luis Vargas Fernández.
+
+- Diagnóstico de los Excel: [`docs/DIAGNOSTICO.md`](docs/DIAGNOSTICO.md)
+- Informe de transformaciones (se regenera solo): [`docs/informe_transformaciones.md`](docs/informe_transformaciones.md)
+
+## 2 · Arquitectura
+
+**Estrategia única de datos:** Excel → (Python + openpyxl) → `public/data/revistas.json` → página React que lo lee con `fetch`. Es local y sin servicios externos. La interfaz no lee Excel; por eso actualizar datos = regenerar el JSON.
+
+**Tecnologías:** React 18 + Vite 5 (JavaScript, CSS propio con variables), tipografía Plus Jakarta Sans incluida en el paquete (no se descarga de internet), Python 3.9+ con `openpyxl` solo para preparar datos. Sin otras dependencias; pruebas con `node --test` (nativo).
+
+```text
+sotl-research-hub/
+├── data-source/                  ← deja aquí los Excel (ambos, o los que tengas)
+├── scripts/
+│   ├── excel_to_json.py          ← lee, normaliza, fusiona y escribe el JSON + informe
+│   ├── normalization_rules.json  ← reglas editables (países, índices, calificadores, enlaces)
+│   └── requirements.txt
+├── public/data/revistas.json     ← datos que consume la página (generado)
+├── src/
+│   ├── components/  Header, Statistics, AdvancedFilters, SearchBar, MultiSelect, Toolbar,
+│   │                ActiveFilters, JournalCard, JournalGrid, JournalList, JournalParts,
+│   │                Pagination, EmptyState, ErrorState, Footer, Icons
+│   ├── data/schema.js            ← filtros, ordenamientos, textos
+│   ├── hooks/useJournals.js      ← carga y validación del JSON
+│   ├── utils/  normalizeData.js, filterJournals.js, text.js   ← lógica sin UI
+│   ├── App.jsx, main.jsx, styles.css
+├── tests/filterJournals.test.js
+└── docs/
+```
+
+### Reglas de conteo (indicadores del encabezado)
+
+Se calculan en el navegador a partir del JSON; no hay cifras escritas a mano.
+
+- **Revistas:** revistas únicas (mismo ISSN o mismo título normalizado = una sola).
+- **Países:** países distintos (se excluyen «Internacional», «Europa», etc., que no son países).
+- **Índices:** nombres de índice distintos tras unificar variantes; las colecciones de Web of Science cuentan como uno.
+- **Áreas:** etiquetas de área distintas; una revista con varias áreas cuenta una sola vez como revista.
+
+### Reglas de filtrado
+
+AND entre categorías distintas, OR entre valores de la misma categoría; «Todos» = sin restricción. La búsqueda general exige que cada palabra aparezca en algún campo (nombre, editorial, ISSN, país, área, índices, cuartil, acceso, idioma, observaciones, instrucciones…), ignora mayúsculas y tildes, y se combina con los filtros. La búsqueda es instantánea; los selectores se aplican con **Aplicar Filtros**. «Restablecer» borra búsqueda y filtros.
+
+### Enlaces
+
+- «**Enviar contribución**» solo si la URL del Excel contiene una ruta o sistema de envío reconocible (`submission`, `author`, `editorialmanager`, `scholarone`…; patrón en `normalization_rules.json`). Hoy: 131 revistas.
+- «**Consultar revista**» cuando el Excel trae un enlace general (22 revistas del Repositorio y 4 del Catastro): no se presenta como portal de envío.
+- Sin enlace en ningún archivo: «Enlace no disponible». Solo se aceptan `http/https`; se abren en pestaña nueva con `rel="noopener noreferrer"`.
+- La verificación de que cada enlace siga vivo **no** está automatizada (el entorno de desarrollo no tenía acceso a esos sitios): revísalos manualmente.
+
+### Lo que NO se infiere
+
+Extensión máxima del manuscrito, sistema de revisión y frecuencia vienen escritos dentro del texto «Características e instrucciones para autores»; se muestran tal cual en la tarjeta, sin extraerlos a campos propios. La etiqueta «SoTL» se muestra cuando la columna «Enfoque SoTL» del Excel empieza con «Sí» (las 154 del Repositorio); las revistas solo-Catastro no la llevan. El cuartil conserva las categorías de la fuente (Q1–Q4, «Sin cuartil Scopus», «Sin cuartil JIF») sin equipararlas.
+
+## 4 · Instalación y ejecución (Visual Studio Code)
+
+Requisitos: Node.js 18+ y Python 3.9+.
+
+1. Descomprime la carpeta, abre VS Code → **Archivo ▸ Abrir carpeta…** → `sotl-research-hub`.
+2. Terminal (**Ctrl+ñ** o Terminal ▸ Nuevo terminal):
+   ```bash
+   npm install
+   pip install -r scripts/requirements.txt
+   ```
+3. Los datos ya vienen generados. Para regenerarlos: `npm run data` (en Windows, si `python` no existe, usa `py scripts/excel_to_json.py`).
+4. Ejecuta: `npm run dev` y abre la dirección que aparece (normalmente http://localhost:5173).
+5. Versión de producción: `npm run build` y luego `npm run preview`. La carpeta `dist/` puede subirse a cualquier hosting estático. **No** se puede abrir `index.html` con doble clic: el navegador bloquea la lectura del JSON desde `file://`.
+
+## 5 · Pruebas funcionales
+
+Automáticas (`npm test`, 11 pruebas): carga de todas las revistas, indicadores = metadatos del script, AND/OR, búsqueda sin tildes, ISSN, orden por cuartil, enlaces seguros, validación de estructura.
+
+Lista manual:
+
+- [ ] El contador inicial dice «Mostrando 200 de 200 revistas» (o el total de tus datos) y coincide con `docs/informe_transformaciones.md`.
+- [ ] Los 4 indicadores del encabezado coinciden con el informe.
+- [ ] Nivel de indexación = Scopus → 151; + Área «Educación Superior» → 33; + País Chile → 1.
+- [ ] País Chile **o** Argentina (dos valores) → 16 revistas.
+- [ ] Buscar «educacion medica» (sin tilde) encuentra «Educación Médica…»; buscar `0018-1560` encuentra *Higher Education*.
+- [ ] «Restablecer» deja todo en 200 y quita los chips.
+- [ ] Un filtro sin resultados muestra el mensaje y el botón «Restablecer filtros».
+- [ ] Ordenar por cuartil pone Q1 primero y las revistas sin cuartil al final.
+- [ ] Vista Lista y Tarjetas; paginación (12/24/48 por página).
+- [ ] Abre 5 botones «Enviar contribución» y 3 «Consultar revista» al azar y confirma el destino.
+- [ ] Consola del navegador (F12) sin errores.
+- [ ] Ancho de 390 px: una columna, sin scroll horizontal; botón «Mostrar filtros» despliega el panel.
+- [ ] Teclado: Tab recorre todo, foco amarillo visible, Esc cierra un selector.
+
+## 6 · Cómo actualizar los datos sin reconstruir la página
+
+1. Reemplaza o agrega los `.xlsx` en `data-source/` (el script lee **todos** los `.xlsx` y **todas** sus hojas; reconoce el tipo de hoja por sus encabezados, no por el nombre del archivo). Mantén los nombres de columna.
+2. `npm run data`. Revisa `docs/informe_transformaciones.md` (fusiones y coincidencias descartadas).
+3. Si usas `npm run dev`, recarga la página. En producción copia el nuevo `revistas.json` a `dist/data/` (no hace falta recompilar).
+
+Si aparece un índice o país mal agrupado, corrígelo en `scripts/normalization_rules.json` y vuelve a ejecutar el paso 2.
+
+**Carga de Excel desde la interfaz:** no está implementada en esta versión (evita simular una persistencia que no existe sin servidor). La actualización es siempre por el JSON.
+````
+
+
+## `docs/DIAGNOSTICO.md`
+
+````markdown
+# Entregable 1 · Diagnóstico de los Excel
+
+## Archivos y hojas
+
+| Archivo | Hoja | Registros con título | Columnas |
+|---|---|---|---|
+| `Repositorio_Revistas_SoTL.xlsx` | «Repositorio de revistas» | **154** | 14: Título · Área de estudio · Características e instrucciones para autores · País · Indexación · Link para enviar contribuciones · Editorial / Institución · ISSN · Cuartil / Categoría de impacto · Idioma(s) · Costo de publicación (APC) · Tipo de acceso · Enfoque SoTL · Observaciones |
+| `Catastro_de_revistas_de_investigación_en_docencia.xlsx` | «Hoja 1» | **87** (la hoja declara 1.000 filas, pero solo 87 tienen título) | 7: «Columna 1» (fórmula de numeración, sin datos) · Título · ISSN · Características · País · Indexación · «Columna 14» (4 URLs sueltas, solo en las últimas filas) |
+
+**Qué aporta cada uno.** El *Repositorio* es la fuente rica: área, cuartil, idioma, tipo de acceso, APC, editorial, enfoque SoTL y un enlace por revista. El *Catastro* es más básico (ISSN, descripción temática, país, listado de índices) y aporta 47 revistas que no están en el Repositorio. Los campos no se contradicen en estructura; son complementarios.
+
+## Cómo se relacionan
+
+Se considera la misma revista cuando **comparten un ISSN** o tienen el **mismo título normalizado** (sin tildes, signos ni sufijo entre paréntesis como «(RIES)»). Un título igual **no** basta si ambos registros tienen ISSN y no coinciden (caso real: «Revista de la Educación Superior» de México vs. «(RESU)» de Argentina → se mantienen separadas).
+
+- 38 revistas están en ambos archivos (36 por ISSN, 2 por título).
+- 115 solo en el Repositorio · 47 solo en el Catastro.
+- **Resultado: 241 filas → 200 revistas únicas.**
+
+## Duplicados y anomalías detectados
+
+- **Dentro del Repositorio:** «Journal of University Teaching & Learning Practice (JUTLP)» (fila 8) y «…– Applied Practice» (fila 143) comparten ISSN 1449-9789 y el mismo enlace → fusionadas (textos de ambas conservados).
+- **Dentro del Catastro:** «Teaching and Teacher Education» aparece 2 veces (País «Internacional» y «Reino Unido») y «Pedagogía Universitaria y Didáctica del Derecho» aparece 2 veces (con y sin «Revista», con y sin tildes).
+- **Países distintos entre archivos (6 casos)**, p. ej. *Educational Research Review*: Países Bajos vs. Reino Unido. Se conserva el del Repositorio; el original queda en `paisOriginal`.
+- **País:** «EEUU» / «EE. UU.» → «Estados Unidos»; «Países bajos» → «Países Bajos»; valores compuestos («Reino Unido / Europa», «Reino Unido / Suecia», «Finlandia / Internacional»…). «Europa», «UNESCO», «Escandinavia» e «Internacional» se tratan como calificadores, no como países.
+- **Área de estudio:** campo libre con ` / ` que mezcla áreas y lugares («Educación Superior / Argentina»). Se separa; los lugares pasan a `regiones`.
+- **Indexación:** en el Repositorio, lista separada por comas (14 índices distintos). En el Catastro, texto libre con ~150 variantes de escritura («Spocus», «Scopus®», «SCOPUS», «ERIHPLUS», «ERIH Plus»…), encabezados sueltos («Bases de Datos Internacionales:») y «Entre otros,». Se unifican con `scripts/normalization_rules.json`.
+- **ISSN:** formatos mezclados («SSN: …», «Online ISSN», «eISSN», «(impreso) / (electrónico)»); 5 revistas sin ISSN.
+- **Celdas vacías:** el Catastro no trae área, cuartil, acceso, idioma, editorial ni enlace de envío (47 revistas solo-Catastro). Se muestran como «no informado»; no se infieren.
+- **Enlaces:** las 154 filas del Repositorio traen URL en «Link para enviar contribuciones», pero 22 apuntan a la página general de la revista, no a una ruta de envío. Se rotulan «Consultar revista» (ver README).
+
+## Dudas que quedan abiertas (decisiones tomadas por defecto)
+
+1. **JUTLP / Applied Practice:** fusionadas por ISSN y enlace idénticos. Si prefieres dos fichas, quita el ISSN duplicado en el Excel.
+2. **Conflictos de país:** prevalece el Repositorio.
+3. **Áreas:** se usan literalmente las 83 etiquetas del Excel (algunas muy específicas, como «Superior» o «Formación» que provienen de «Educación Vocacional / Superior»). No se creó una clasificación propia; puede hacerse con una tabla de equivalencias.
+4. **Índices:** el indicador del encabezado (71) cuenta nombres distintos tal como los listan los archivos, e incluye servicios como Google Scholar o SJR. Las colecciones SSCI/ESCI/SCIE se agrupan en «Web of Science».
+````
+
+
+## `scripts/excel_to_json.py`
+
+````python
+#!/usr/bin/env python3
+"""
+excel_to_json.py — Convierte los Excel del repositorio SoTL en public/data/revistas.json
+
+Uso (desde la raíz del proyecto):
+    python scripts/excel_to_json.py
+    python scripts/excel_to_json.py --input data-source --output public/data/revistas.json
+
+Qué hace
+  1. Lee TODOS los .xlsx de la carpeta de entrada y TODAS sus hojas.
+  2. Detecta el tipo de cada hoja por sus encabezados (no por el nombre del archivo):
+       - "Repositorio" (rico):  tiene «Área de estudio»
+       - "Catastro" (básico):   tiene «Título de la revista» pero no «Área de estudio»
+  3. Normaliza escrituras equivalentes (países, índices, áreas, idiomas, ISSN) con las
+     reglas editables de scripts/normalization_rules.json. Nunca inventa valores.
+  4. Fusiona registros que corresponden a la misma revista (mismo ISSN o mismo título
+     normalizado), dentro de un archivo y entre archivos.
+  5. Escribe revistas.json (datos + metadatos + trazabilidad) y docs/informe_transformaciones.md.
+
+Dependencias: Python 3.9+ y openpyxl  (pip install -r scripts/requirements.txt)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+try:
+    import openpyxl
+except ImportError:  # pragma: no cover
+    sys.exit("Falta openpyxl. Ejecuta: pip install -r scripts/requirements.txt")
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES = json.loads((Path(__file__).resolve().parent / "normalization_rules.json").read_text(encoding="utf-8"))
+
+# ------------------------------------------------------------------ utilidades
+
+def strip_accents(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
+def clean(v) -> str:
+    """Texto limpio o '' (None, NaN y '-' cuentan como vacío)."""
+    if v is None:
+        return ""
+    s = str(v).replace("\xa0", " ").strip()
+    s = re.sub(r"[ \t]+", " ", s)
+    return "" if s in ("-", "–", "—", "nan", "None") else s
+
+
+def split_outside_parens(text: str, seps: str = ",;") -> list[str]:
+    out, buf, depth = [], [], 0
+    for ch in text:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        if ch in seps and depth == 0:
+            out.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    out.append("".join(buf))
+    return [p.strip() for p in out if p.strip()]
+
+
+def title_key(title: str) -> str:
+    """Clave de comparación de títulos: sin tildes, sin paréntesis finales, sin signos."""
+    t = re.sub(r"\([^)]*\)\s*$", "", title)          # (REP), (España)…
+    t = strip_accents(t.lower()).replace("&", " and ")
+    t = re.sub(r"^the\s+", "", t.strip())
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
+ISSN_RE = re.compile(r"\b(\d{4}-\d{3}[\dXx])\b")
+
+
+def parse_issn(raw: str) -> list[dict]:
+    out, seen = [], set()
+    for line in raw.split("\n"):
+        for m in ISSN_RE.finditer(line):
+            val = m.group(1).upper()
+            if val in seen:
+                continue
+            seen.add(val)
+            after = re.match(r"\s*\(([^)]*)\)", line[m.end():])
+            before = re.split(r"[/]", line[: m.start()])[-1].lower()
+            ctx = (after.group(1).lower() if after else "") + " " + before
+            kind = None
+            if re.search(r"online|en l[ií]nea|electr|e-?issn", ctx):
+                kind = "electrónico"
+            elif re.search(r"impres|print|p-?issn", ctx):
+                kind = "impreso"
+            out.append({"valor": val, "tipo": kind})
+    return out
+
+
+# ------------------------------------------------------------------ normalizadores
+
+def norm_country(raw: str):
+    """Devuelve (paises[], calificadores[]). 'Reino Unido / Suecia' -> 2 países."""
+    countries, quals = [], []
+    for tok in [t.strip() for t in raw.split("/") if t.strip()]:
+        tok = RULES["pais_alias"].get(strip_accents(tok.lower()).replace("  ", " "), tok)
+        tok = RULES["pais_alias"].get(tok.lower(), tok)
+        if tok.lower() in [q.lower() for q in RULES["pais_calificadores"]]:
+            quals.append(tok)
+        elif tok not in countries:
+            countries.append(tok)
+    return countries, quals
+
+
+def norm_areas(raw: str):
+    """'Educación Superior / Argentina' -> areas=['Educación Superior'], regiones=['Argentina']"""
+    geo = {g.lower() for g in RULES["area_calificadores_geograficos"]}
+    areas, regiones = [], []
+    for tok in [t.strip() for t in raw.split("/") if t.strip()]:
+        m = re.match(r"^(.*?)\s*\(([^)]+)\)$", tok)       # 'Investigación (Brasil)'
+        if m and m.group(2).lower() in geo:
+            tok = m.group(1)
+            regiones.append(m.group(2))
+        if tok.lower() in geo:
+            regiones.append(tok)
+        elif tok not in areas:
+            areas.append(tok)
+    return areas, list(dict.fromkeys(regiones))
+
+
+_IDX = [(re.compile(r["patron"], re.I), r["nombre"], r.get("detalle")) for r in RULES["indice_reglas"]]
+_SPECIAL = [(re.compile(r["patron"], re.I), r["a"]) for r in RULES["indice_division_especial"]]
+_IGN = set(RULES["indice_ignorar_exacto"])
+
+
+def norm_index_item(item: str):
+    """Devuelve lista de (nombre, detalle|None) para un fragmento de índice."""
+    s = re.sub(r"^[\-–•\s]+", "", item).strip().rstrip(":.,;").strip()
+    if not s or s.lower() in _IGN:
+        return []
+    for rx, names in _SPECIAL:
+        if rx.search(s):
+            return [(n, None) for n in names]
+    for rx, name, detail in _IDX:
+        if rx.search(s):
+            return [(name, detail)]
+    m = re.match(r"^([A-Z0-9][A-Za-z0-9.+\-]{1,12})\s*(?:\(.*\)|:\s.*)$", s)   # 'CINDOC (Centro…)' / 'C.I.D.E.: Centro…' -> sigla
+    if m:
+        return [(m.group(1), None)]
+    return [(s, None)]
+
+
+def _split_y(frag: str) -> list[str]:
+    """Separa «Scielo y Scielo-Colombia» pero no «Ciencias Sociales y Humanidades» (nombres largos o con «:»)."""
+    if "(" in frag or ":" in frag:
+        return [frag]
+    parts = re.split(r"\s+y\s+", frag)
+    return parts if all(len(p.split()) <= 3 for p in parts) else [frag]
+
+
+def norm_indexing(raw: str):
+    """Devuelve (indices[{nombre,detalles[]}], hay_entre_otros)."""
+    if not raw:
+        return [], False
+    more = bool(re.search(r"entre otros", raw, re.I))
+    acc: dict[str, set] = {}
+    for line in raw.split("\n"):
+        for frag in split_outside_parens(line, ",;"):
+            for sub in _split_y(frag):
+                for name, detail in norm_index_item(sub):
+                    acc.setdefault(name, set())
+                    if detail:
+                        acc[name].add(detail)
+    return [{"nombre": n, "detalles": sorted(d)} for n, d in acc.items()], more
+
+
+def norm_languages(raw: str) -> list[str]:
+    return list(dict.fromkeys(p.strip().capitalize() for p in re.split(r"[,;/]", raw) if p.strip()))
+
+
+def safe_url(u: str) -> str:
+    u = clean(u)
+    return u if re.match(r"^https?://", u, re.I) else ""
+
+
+# ------------------------------------------------------------------ lectura de Excel
+
+COLS = {
+    "titulo": ["título de la revista", "titulo de la revista", "revista", "título"],
+    "area": ["área de estudio", "area de estudio"],
+    "instrucciones": ["características e instrucciones para autores"],
+    "caracteristicas": ["características", "caracteristicas"],
+    "pais": ["país", "pais"],
+    "indexacion": ["indexación", "indexacion"],
+    "link_envio": ["link para enviar contribuciones"],
+    "editorial": ["editorial / institución responsable", "editorial"],
+    "issn": ["issn"],
+    "cuartil": ["cuartil / categoría de impacto", "cuartil"],
+    "idioma": ["idioma(s) de publicación", "idioma"],
+    "apc": ["costo de publicación (apc)"],
+    "acceso": ["tipo de acceso"],
+    "sotl": ["enfoque sotl"],
+    "observaciones": ["observaciones"],
+}
+
+
+def read_sheet(ws):
+    rows = list(ws.iter_rows(values_only=True))
+    hdr_idx = next((i for i, r in enumerate(rows) if any(clean(c).lower() in COLS["titulo"] for c in r)), None)
+    if hdr_idx is None:
+        return None
+    headers = [clean(c) for c in rows[hdr_idx]]
+    lower = [h.lower() for h in headers]
+    colmap = {}
+    for key, names in COLS.items():
+        for n in names:
+            if n in lower:
+                colmap[key] = lower.index(n)
+                break
+    # URLs sueltas en columnas sin nombre útil (p. ej. «Columna 14» del Catastro)
+    url_cols = [i for i, h in enumerate(headers) if i not in colmap.values() and h]
+    kind = "repositorio" if "area" in colmap else "catastro"
+    recs = []
+    for i in range(hdr_idx + 1, len(rows)):
+        r = rows[i]
+        # r=r fija la fila actual (evita el cierre tardío de las lambdas en bucles)
+        get = lambda k, r=r: clean(r[colmap[k]]) if k in colmap and colmap[k] < len(r) else ""
+        title = get("titulo")
+        if not title:
+            continue
+        extra_url = ""
+        for ci in url_cols:
+            if ci < len(r) and safe_url(clean(r[ci])):
+                extra_url = safe_url(clean(r[ci]))
+        recs.append({"_fila": i + 1, "_tipo": kind, "_get": get, "_extra_url": extra_url, "_titulo": title})
+    return kind, headers, recs
+
+
+# ------------------------------------------------------------------ construcción de registros
+
+def build_record(rec, archivo, hoja):
+    get = rec["_get"]
+    title = rec["_titulo"].strip().rstrip(".").strip()
+    pais_raw = get("pais")
+    countries, quals = norm_country(pais_raw) if pais_raw else ([], [])
+    areas, regiones = norm_areas(get("area")) if get("area") else ([], [])
+    indices, more = norm_indexing(get("indexacion"))
+    link = safe_url(get("link_envio"))
+    sotl_txt = get("sotl")
+    r = {
+        "titulo": title,
+        "titulosAlternativos": [],
+        "fuentes": [{"archivo": archivo, "hoja": hoja, "fila": rec["_fila"], "tipo": rec["_tipo"]}],
+        "esSoTL": bool(re.match(r"^s[ií]\b", sotl_txt, re.I)),
+        "enfoqueSoTL": sotl_txt,
+        "areas": areas,
+        "regiones": regiones,
+        "paises": countries,
+        "paisCalificadores": quals,
+        "paisOriginal": [pais_raw] if pais_raw else [],
+        "editorial": get("editorial"),
+        "issn": parse_issn(get("issn")),
+        "issnOriginal": get("issn"),
+        "cuartil": get("cuartil"),
+        "acceso": get("acceso"),
+        "idiomas": norm_languages(get("idioma")),
+        "apc": get("apc"),
+        "indices": indices,
+        "indicesEntreOtros": more,
+        "indicesOriginal": get("indexacion"),
+        "instrucciones": [get("instrucciones")] if get("instrucciones") else [],
+        "descripcion": get("caracteristicas"),
+        "observaciones": [get("observaciones")] if get("observaciones") else [],
+        "enlaceEnvio": link,
+        "enlaceSitio": rec["_extra_url"],
+    }
+    return r
+
+
+class UF:
+    def __init__(self, n):
+        self.p = list(range(n))
+
+    def f(self, x):
+        while self.p[x] != x:
+            self.p[x] = self.p[self.p[x]]
+            x = self.p[x]
+        return x
+
+    def u(self, a, b):
+        self.p[self.f(a)] = self.f(b)
+
+
+def merge_group(members: list[dict]) -> dict:
+    # base: el registro "repositorio" (más completo); si no hay, el primero
+    nonascii = lambda t: sum(ord(c) > 127 for c in t)
+    members = sorted(members, key=lambda m: (m["fuentes"][0]["tipo"] != "repositorio", -nonascii(m["titulo"]), m["fuentes"][0]["archivo"], m["fuentes"][0]["fila"]))
+    base = json.loads(json.dumps(members[0]))
+    conflictos = []
+    for other in members[1:]:
+        if other["titulo"] != base["titulo"] and other["titulo"] not in base["titulosAlternativos"]:
+            base["titulosAlternativos"].append(other["titulo"])
+        base["fuentes"] += other["fuentes"]
+        base["esSoTL"] = base["esSoTL"] or other["esSoTL"]
+        for k in ("areas", "regiones", "paisOriginal", "instrucciones", "observaciones", "idiomas", "paisCalificadores"):
+            for v in other[k]:
+                if v not in base[k]:
+                    base[k].append(v)
+        # países: se conserva el del registro base; si no tiene, se toma el del otro
+        if not base["paises"] and other["paises"]:
+            base["paises"] = other["paises"]
+        elif other["paises"] and set(other["paises"]) != set(base["paises"]):
+            conflictos.append(f"País distinto: «{', '.join(base['paises'])}» vs «{', '.join(other['paises'])}» (se conserva el primero)")
+        for k in ("editorial", "cuartil", "acceso", "apc", "enfoqueSoTL", "descripcion", "enlaceEnvio", "enlaceSitio", "issnOriginal"):
+            if not base[k] and other[k]:
+                base[k] = other[k]
+            elif base[k] and other[k] and base[k] != other[k] and k in ("cuartil", "acceso", "enlaceEnvio"):
+                conflictos.append(f"{k} distinto: «{base[k]}» vs «{other[k]}» (se conserva el primero)")
+        have = {i["valor"] for i in base["issn"]}
+        base["issn"] += [i for i in other["issn"] if i["valor"] not in have]
+        idx = {i["nombre"]: set(i["detalles"]) for i in base["indices"]}
+        for i in other["indices"]:
+            idx.setdefault(i["nombre"], set()).update(i["detalles"])
+        base["indices"] = [{"nombre": n, "detalles": sorted(d)} for n, d in idx.items()]
+        base["indicesEntreOtros"] = base["indicesEntreOtros"] or other["indicesEntreOtros"]
+        if other["indicesOriginal"] and other["indicesOriginal"] != base["indicesOriginal"]:
+            base["indicesOriginal"] = (base["indicesOriginal"] + "\n— Catastro —\n" + other["indicesOriginal"]).strip()
+    # países duplicados por mayúsculas, etc.
+    base["_conflictos"] = conflictos
+    return base
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--input", default=str(ROOT / "data-source"))
+    ap.add_argument("--output", default=str(ROOT / "public" / "data" / "revistas.json"))
+    ap.add_argument("--report", default=str(ROOT / "docs" / "informe_transformaciones.md"))
+    args = ap.parse_args()
+
+    files = sorted(p for p in Path(args.input).glob("*.xlsx") if not p.name.startswith("~$"))
+    if not files:
+        sys.exit(f"No se encontraron archivos .xlsx en {args.input}")
+
+    raw_records, inventory, warnings = [], [], []
+    for f in files:
+        wb = openpyxl.load_workbook(f, data_only=True)
+        for ws in wb.worksheets:
+            res = read_sheet(ws)
+            if res is None:
+                warnings.append(f"Hoja «{ws.title}» de {f.name}: sin columna «Título de la revista»; se omite.")
+                continue
+            kind, headers, recs = res
+            inventory.append({"archivo": f.name, "hoja": ws.title, "tipo": kind, "columnas": [h for h in headers if h], "filas": len(recs)})
+            raw_records += [build_record(r, f.name, ws.title) for r in recs]
+    if not raw_records:
+        sys.exit("No se leyó ninguna revista. Revisa los encabezados de los Excel.")
+
+    # ---- fusión por ISSN compartido o título normalizado igual
+    uf = UF(len(raw_records))
+    by_issn, by_title = {}, {}
+    reasons, no_merge = {}, []
+
+    def issn_set(r):
+        return {s["valor"] for s in r["issn"]}
+
+    for i, r in enumerate(raw_records):
+        for s in r["issn"]:
+            if s["valor"] in by_issn:
+                j = by_issn[s["valor"]]
+                uf.u(i, j)
+                reasons[(min(i, j), max(i, j))] = f"ISSN {s['valor']}"
+            else:
+                by_issn[s["valor"]] = i
+        k = title_key(r["titulo"])
+        for j in by_title.get(k, []):
+            a, b = issn_set(r), issn_set(raw_records[j])
+            # Un título igual NO basta si ambos tienen ISSN y no coinciden: son revistas distintas.
+            if a and b and not (a & b):
+                no_merge.append(f"«{r['titulo']}» (fila {r['fuentes'][0]['fila']}, {r['fuentes'][0]['archivo']}) y «{raw_records[j]['titulo']}» (fila {raw_records[j]['fuentes'][0]['fila']}, {raw_records[j]['fuentes'][0]['archivo']}): mismo título normalizado pero ISSN distintos → se mantienen separadas")
+                continue
+            uf.u(i, j)
+            reasons.setdefault((min(i, j), max(i, j)), "título normalizado")
+        by_title.setdefault(k, []).append(i)
+    groups = {}
+    for i in range(len(raw_records)):
+        groups.setdefault(uf.f(i), []).append(i)
+
+    merged, merge_log = [], []
+    for idxs in groups.values():
+        members = [raw_records[i] for i in idxs]
+        m = merge_group(members)
+        if len(idxs) > 1:
+            how = sorted({reasons[(a, b)] for a in idxs for b in idxs if a < b and (a, b) in reasons})
+            merge_log.append({"titulo": m["titulo"], "miembros": [f"{raw_records[i]['fuentes'][0]['archivo']} · fila {raw_records[i]['fuentes'][0]['fila']} · «{raw_records[i]['titulo']}»" for i in idxs], "criterio": ", ".join(how), "conflictos": m["_conflictos"]})
+        m.pop("_conflictos", None)
+        merged.append(m)
+
+    # ---- campos derivados
+    patron_envio = re.compile(RULES["enlace_envio_patron"], re.I)
+    slugs = set()
+    for m in sorted(merged, key=lambda x: strip_accents(x["titulo"]).lower()):
+        base = re.sub(r"[^a-z0-9]+", "-", strip_accents(m["titulo"]).lower()).strip("-")[:70] or "revista"
+        slug, n = base, 2
+        while slug in slugs:
+            slug, n = f"{base}-{n}", n + 1
+        slugs.add(slug)
+        m["id"] = slug
+        m["paisAlcance"] = "Internacional" if (not m["paises"] and ("Internacional" in m["paisCalificadores"])) else ""
+        # tipo de enlace: solo se afirma «envío» si la URL contiene una ruta/sistema de envío reconocible
+        link = m["enlaceEnvio"]
+        m["enlaceEnvioTipo"] = "envio" if (link and patron_envio.search(link)) else ("sitio" if link else "")
+
+    merged.sort(key=lambda x: strip_accents(x["titulo"]).lower())
+
+    # ---- estadísticas (reglas documentadas en README)
+    paises = sorted({p for m in merged for p in m["paises"]})
+    indices = sorted({i["nombre"] for m in merged for i in m["indices"]})
+    areas = sorted({a for m in merged for a in m["areas"]})
+    meta = {
+        "generadoEn": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "archivos": inventory,
+        "registrosLeidos": len(raw_records),
+        "revistasUnicas": len(merged),
+        "fusiones": len(merge_log),
+        "totales": {"revistas": len(merged), "paises": len(paises), "indices": len(indices), "areas": len(areas)},
+        "advertencias": warnings,
+        "noFusionadas": no_merge,
+    }
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"meta": meta, "revistas": merged}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    write_report(Path(args.report), meta, merge_log, merged, warnings, no_merge)
+    print(f"OK · {len(raw_records)} filas leídas → {len(merged)} revistas únicas · {len(paises)} países · {len(indices)} índices · {len(areas)} áreas")
+    print(f"JSON:    {out}\nInforme: {args.report}")
+    for w in warnings:
+        print("AVISO:", w)
+
+
+def write_report(path: Path, meta, merge_log, merged, warnings, no_merge):
+    from collections import Counter
+    L = [f"# Informe de transformaciones de datos\n", f"_Generado automáticamente por `scripts/excel_to_json.py` el {meta['generadoEn']}._\n", "## Entradas\n"]
+    for a in meta["archivos"]:
+        L.append(f"- **{a['archivo']}** · hoja «{a['hoja']}» · tipo `{a['tipo']}` · {a['filas']} filas con título · columnas: {', '.join(a['columnas'])}")
+    L += ["", f"## Resultado\n", f"- Filas leídas: **{meta['registrosLeidos']}**", f"- Revistas únicas tras fusionar: **{meta['revistasUnicas']}** ({meta['fusiones']} grupos fusionados)",
+          f"- Países: **{meta['totales']['paises']}** · Índices: **{meta['totales']['indices']}** · Áreas: **{meta['totales']['areas']}**", "", "## Fusiones realizadas (revisar)\n"]
+    for g in merge_log:
+        L.append(f"- **{g['titulo']}** — criterio: {g['criterio']}")
+        for mm in g["miembros"]:
+            L.append(f"    - {mm}")
+        for c in g["conflictos"]:
+            L.append(f"    - ⚠ {c}")
+    L += ["", "## Coincidencias de título descartadas (revisar)\n"] + ([f"- {x}" for x in no_merge] or ["- (ninguna)"])
+    L += ["", "## Calidad de los datos\n"]
+    c = Counter()
+    for m in merged:
+        c["sin país"] += not m["paises"]
+        c["sin área"] += not m["areas"]
+        c["sin índices"] += not m["indices"]
+        c["sin cuartil"] += not m["cuartil"]
+        c["sin tipo de acceso"] += not m["acceso"]
+        c["sin idioma"] += not m["idiomas"]
+        c["sin ISSN"] += not m["issn"]
+        c["sin enlace"] += not (m["enlaceEnvio"] or m["enlaceSitio"])
+        c["enlace de envío reconocible"] += m["enlaceEnvioTipo"] == "envio"
+        c["enlace que parece sitio general"] += m["enlaceEnvioTipo"] == "sitio"
+    for k, v in c.items():
+        L.append(f"- {k}: {v}")
+    L += ["", "## Reglas aplicadas\n",
+          "- Revista única = mismo ISSN o mismo título normalizado (sin tildes, signos ni sufijo entre paréntesis).",
+          "- «Área de estudio» se divide por « / »; los calificadores geográficos (p. ej. «España») pasan a `regiones` y no cuentan como área.",
+          "- «País» se divide por « / »; «Europa», «UNESCO», «Escandinavia» e «Internacional» son calificadores, no países. «EEUU» y «EE. UU.» → «Estados Unidos».",
+          "- Los índices se unifican con `scripts/normalization_rules.json`; las colecciones de Web of Science (SSCI/ESCI/SCIE) se agrupan en «Web of Science» y se conservan como detalle.",
+          "- Cuartil, tipo de acceso e idioma conservan el texto de la fuente (no se infieren valores ausentes).",
+          "- Solo se aceptan enlaces http/https. Un enlace se presenta como «envío» únicamente si su URL contiene una ruta o sistema de envío reconocible.",
+          "- Los textos originales se conservan en `paisOriginal`, `issnOriginal`, `indicesOriginal` y `fuentes` (archivo/hoja/fila)."]
+    for w in warnings:
+        L.append(f"- AVISO: {w}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
+````
+
+
+## `scripts/normalization_rules.json`
+
+````json
+{
+  "_comentario": "Reglas editables de normalización. No se inventan datos: solo se unifican escrituras equivalentes. El texto original siempre se conserva en el JSON (campos *Original).",
+
+  "pais_alias": {
+    "eeuu": "Estados Unidos",
+    "ee. uu.": "Estados Unidos",
+    "ee.uu.": "Estados Unidos",
+    "usa": "Estados Unidos",
+    "paises bajos": "Países Bajos"
+  },
+  "pais_calificadores": ["Europa", "UNESCO", "Escandinavia", "Internacional"],
+
+  "area_calificadores_geograficos": [
+    "Argentina", "Asia", "Asia-Pacífico", "Australia", "Brasil", "Canadá", "Chile",
+    "Chile-Latinoamérica", "Colombia", "Costa Rica", "Cuba", "Escandinavia", "España",
+    "España-Cataluña", "Europa", "Iberoamérica", "Internacional", "Italia",
+    "México-Latinoamérica", "Reino Unido", "Uruguay", "África"
+  ],
+
+  "indice_ignorar_exacto": ["-", "entre otros", "bases de datos internacionales", "plataformas de evaluación de revistas"],
+
+  "indice_division_especial": [
+    { "patron": "^dice-isoc$", "a": ["DICE", "ISOC"] }
+  ],
+
+  "indice_reglas": [
+    { "patron": "scopus|spocus", "nombre": "Scopus" },
+    { "patron": "social sciences? citation|\\bssci\\b", "nombre": "Web of Science", "detalle": "SSCI" },
+    { "patron": "emerging sources|\\besci\\b|wos\\s*\\(esci\\)", "nombre": "Web of Science", "detalle": "ESCI" },
+    { "patron": "science citation index expanded|\\bscie\\b", "nombre": "Web of Science", "detalle": "SCIE" },
+    { "patron": "web of scien|^wos\\b|^isi$|clarivate", "nombre": "Web of Science" },
+    { "patron": "journal citations? reports?", "nombre": "Journal Citation Reports (JCR)" },
+    { "patron": "^eric\\b", "nombre": "ERIC" },
+    { "patron": "doaj", "nombre": "DOAJ" },
+    { "patron": "latindex", "nombre": "Latindex" },
+    { "patron": "latinrev", "nombre": "LatinREV" },
+    { "patron": "scielo", "nombre": "SciELO" },
+    { "patron": "redalyc", "nombre": "Redalyc" },
+    { "patron": "dialnet", "nombre": "Dialnet" },
+    { "patron": "ebsco", "nombre": "EBSCO" },
+    { "patron": "^erih", "nombre": "ERIH PLUS" },
+    { "patron": "^miar", "nombre": "MIAR" },
+    { "patron": "psy[c]*h?info|^psycinfo", "nombre": "PsycINFO" },
+    { "patron": "fecyt", "nombre": "FECYT" },
+    { "patron": "google (scholar|sholar|acad)", "nombre": "Google Scholar" },
+    { "patron": "^redib$", "nombre": "REDIB" },
+    { "patron": "^rebiun$", "nombre": "REBIUN" },
+    { "patron": "^clase$|c\\.l\\.a\\.s\\.e", "nombre": "CLASE" },
+    { "patron": "^sjr$|scimago", "nombre": "SJR (SCImago)" },
+    { "patron": "proquest", "nombre": "ProQuest" },
+    { "patron": "^era\\b|educational research abstracts", "nombre": "Educational Research Abstracts (ERA)" },
+    { "patron": "qualis", "nombre": "Qualis-CAPES" },
+    { "patron": "australian research council|^arc$", "nombre": "ARC (Australian Research Council)" },
+    { "patron": "carhus", "nombre": "CARHUS Plus+" },
+    { "patron": "^dice\\b", "nombre": "DICE" },
+    { "patron": "research into higher education abstracts", "nombre": "Research into Higher Education Abstracts" },
+    { "patron": "international bibliography of (the )?social sciences", "nombre": "International Bibliography of the Social Sciences (IBSS)" }
+  ],
+
+  "enlace_envio_patron": "submi|author|guideline|for-authors|instruc|manuscript|autores|normas|envio|envíos|contribut|editorialmanager|scholarone|manuscriptcentral"
+}
+````
+
+
+## `scripts/requirements.txt`
+
+````text
+openpyxl>=3.1
+````
+
+
+## `src/App.jsx`
+
+````jsx
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useJournals } from './hooks/useJournals.js';
+import { computeStats } from './utils/normalizeData.js';
+import {
+  applyFilters,
+  buildFacetOptions,
+  countActiveFilters,
+  emptyFilters,
+  sameFilters,
+  sortJournals,
+} from './utils/filterJournals.js';
+import Header from './components/Header.jsx';
+import AdvancedFilters from './components/AdvancedFilters.jsx';
+import ActiveFilters from './components/ActiveFilters.jsx';
+import Toolbar from './components/Toolbar.jsx';
+import JournalGrid from './components/JournalGrid.jsx';
+import JournalList from './components/JournalList.jsx';
+import Pagination from './components/Pagination.jsx';
+import EmptyState from './components/EmptyState.jsx';
+import ErrorState from './components/ErrorState.jsx';
+import Footer from './components/Footer.jsx';
+import { IconFilter } from './components/Icons.jsx';
+
+export default function App() {
+  const { status, journals, meta, error, retry } = useJournals();
+
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState(emptyFilters); // lo que el usuario está eligiendo
+  const [applied, setApplied] = useState(emptyFilters); // lo que se aplicó con «Aplicar Filtros»
+  const [sortKey, setSortKey] = useState('nombre');
+  const [view, setView] = useState('cards');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const resultsRef = useRef(null);
+
+  const deferredQuery = useDeferredValue(query);
+  const stats = useMemo(() => (status === 'ready' ? computeStats(journals) : null), [status, journals]);
+  const facetOptions = useMemo(() => buildFacetOptions(journals), [journals]);
+  const results = useMemo(
+    () => sortJournals(applyFilters(journals, { query: deferredQuery, filters: applied }), sortKey),
+    [journals, deferredQuery, applied, sortKey],
+  );
+
+  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const visible = results.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  useEffect(() => setPage(1), [deferredQuery, applied, sortKey, pageSize]);
+
+  const goToPage = useCallback((n) => {
+    setPage(n);
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const apply = () => {
+    setApplied(draft);
+    setFiltersOpen(false);
+  };
+  const reset = () => {
+    setQuery('');
+    setDraft(emptyFilters());
+    setApplied(emptyFilters());
+    setPage(1);
+  };
+  const removeChip = (key, value) => {
+    const next = (f) => ({ ...f, [key]: f[key].filter((v) => v !== value) });
+    setDraft(next);
+    setApplied(next);
+  };
+
+  const pending = !sameFilters(draft, applied);
+  const anyActive = Boolean(query.trim()) || countActiveFilters(applied) > 0;
+
+  return (
+    <>
+      <a className="skip" href="#resultados">Saltar a los resultados</a>
+      <Header stats={stats} />
+
+      <main className="container layout">
+        {status === 'loading' && <p className="state" role="status">Cargando revistas…</p>}
+        {status === 'error' && (
+          <div className="layout__full">
+            <ErrorState message={error} onRetry={retry} />
+          </div>
+        )}
+
+        {status === 'ready' && (
+          <>
+            <aside className={`layout__aside${filtersOpen ? ' is-open' : ''}`}>
+              <button
+                type="button"
+                className="btn btn--ghost filters-toggle"
+                aria-expanded={filtersOpen}
+                aria-controls="panel-filtros"
+                onClick={() => setFiltersOpen((o) => !o)}
+              >
+                <IconFilter /> {filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'}
+                {countActiveFilters(applied) > 0 && <span className="badge">{countActiveFilters(applied)}</span>}
+              </button>
+              <div id="panel-filtros" className="layout__filters">
+                <AdvancedFilters
+                  query={query}
+                  onQueryChange={setQuery}
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  facetOptions={facetOptions}
+                  hasPendingChanges={pending}
+                  onApply={apply}
+                  onReset={reset}
+                  shown={results.length}
+                  total={journals.length}
+                />
+              </div>
+            </aside>
+
+            <section className="layout__results" id="resultados" ref={resultsRef} aria-label="Resultados" tabIndex={-1}>
+              <Toolbar
+                sortKey={sortKey}
+                onSort={setSortKey}
+                view={view}
+                onView={setView}
+                shown={results.length}
+                total={journals.length}
+              />
+              <ActiveFilters
+                query={query}
+                filters={applied}
+                onClearQuery={() => setQuery('')}
+                onRemove={removeChip}
+              />
+
+              {results.length === 0 ? (
+                <EmptyState onReset={reset} />
+              ) : (
+                <>
+                  {view === 'cards' ? <JournalGrid journals={visible} /> : <JournalList journals={visible} />}
+                  <Pagination
+                    page={currentPage}
+                    pageCount={pageCount}
+                    onPage={goToPage}
+                    pageSize={pageSize}
+                    onPageSize={setPageSize}
+                  />
+                </>
+              )}
+              {anyActive && results.length > 0 && (
+                <p className="results__reset"><button type="button" className="linkbtn" onClick={reset}>Restablecer todos los filtros</button></p>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+
+      <Footer meta={meta} />
+    </>
+  );
+}
+````
+
+
+## `src/components/ActiveFilters.jsx`
+
+````jsx
+import { FACETS } from '../data/schema.js';
+import { facetValueLabel } from '../utils/filterJournals.js';
+import { IconClose } from './Icons.jsx';
+
+export default function ActiveFilters({ query, filters, onClearQuery, onRemove }) {
+  const chips = [];
+  if (query.trim()) chips.push({ id: 'q', label: `Búsqueda: «${query.trim()}»`, remove: onClearQuery });
+  FACETS.forEach((f) =>
+    filters[f.key].forEach((v) =>
+      chips.push({ id: `${f.key}:${v}`, label: `${f.label}: ${facetValueLabel(f.key, v)}`, remove: () => onRemove(f.key, v) }),
+    ),
+  );
+  if (!chips.length) return null;
+  return (
+    <ul className="chips" aria-label="Filtros activos">
+      {chips.map((c) => (
+        <li key={c.id}>
+          <button type="button" className="chip" onClick={c.remove} aria-label={`Quitar filtro ${c.label}`}>
+            {c.label} <IconClose width={12} height={12} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+````
+
+
+## `src/components/AdvancedFilters.jsx`
+
+````jsx
+import { FACETS } from '../data/schema.js';
+import MultiSelect from './MultiSelect.jsx';
+import SearchBar from './SearchBar.jsx';
+
+export default function AdvancedFilters({
+  query,
+  onQueryChange,
+  draft,
+  onDraftChange,
+  facetOptions,
+  hasPendingChanges,
+  onApply,
+  onReset,
+  shown,
+  total,
+}) {
+  return (
+    <form
+      className="panel filters"
+      aria-labelledby="filtros-titulo"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onApply();
+      }}
+    >
+      <h2 id="filtros-titulo" className="panel__title">Panel de Filtros Avanzados</h2>
+
+      <SearchBar value={query} onChange={onQueryChange} />
+
+      {FACETS.map((facet) => (
+        <MultiSelect
+          key={facet.key}
+          facet={facet}
+          options={facetOptions[facet.key] ?? []}
+          selected={draft[facet.key]}
+          onChange={(vals) => onDraftChange({ ...draft, [facet.key]: vals })}
+        />
+      ))}
+
+      <div className="filters__actions">
+        <button type="submit" className="btn btn--primary">
+          Aplicar Filtros{hasPendingChanges && <span className="dot" aria-hidden="true" />}
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={onReset}>Restablecer</button>
+      </div>
+      <p className="filters__hint" aria-live="polite">
+        {hasPendingChanges ? 'Hay cambios sin aplicar: pulsa «Aplicar Filtros».' : 'La búsqueda se actualiza mientras escribes.'}
+      </p>
+      <p className="filters__count" role="status">
+        Mostrando <strong>{shown}</strong> de <strong>{total}</strong> revistas
+      </p>
+    </form>
+  );
+}
+````
+
+
+## `src/components/EmptyState.jsx`
+
+````jsx
+export default function EmptyState({ onReset }) {
+  return (
+    <div className="state" role="status">
+      <h3 className="state__title">No encontramos revistas con esos criterios</h3>
+      <p>Prueba con menos filtros, otra palabra de búsqueda o revisa la ortografía. Los filtros de distintas categorías se combinan (deben cumplirse todos).</p>
+      <button type="button" className="btn btn--primary" onClick={onReset}>Restablecer filtros</button>
+    </div>
+  );
+}
+````
+
+
+## `src/components/ErrorState.jsx`
+
+````jsx
+export default function ErrorState({ message, onRetry }) {
+  return (
+    <div className="state state--error" role="alert">
+      <h3 className="state__title">No se pudieron cargar los datos</h3>
+      <p>{message}</p>
+      <p className="state__help">
+        Si ejecutas el proyecto por primera vez, genera el archivo con <code>npm run data</code> y abre la página con{' '}
+        <code>npm run dev</code> (no se puede abrir el HTML directamente con doble clic).
+      </p>
+      <button type="button" className="btn btn--primary" onClick={onRetry}>Reintentar</button>
+    </div>
+  );
+}
+````
+
+
+## `src/components/Footer.jsx`
+
+````jsx
+export default function Footer({ meta }) {
+  const files = (meta.archivos ?? []).map((a) => a.archivo);
+  const date = meta.generadoEn ? new Date(meta.generadoEn).toLocaleDateString('es-CL', { dateStyle: 'long' }) : null;
+  return (
+    <footer className="footer">
+      <div className="container">
+        <p>
+          SoTL Research Hub · Autor: Luis Vargas Fernández
+        </p>
+        {files.length > 0 && (
+          <p className="footer__small">
+            Datos construidos a partir de {files.length} archivos Excel ({[...new Set(files)].join('; ')})
+            {date && <> · actualizados el {date}</>}. La información no confirmada por esas fuentes se muestra como «no informado».
+          </p>
+        )}
+      </div>
+    </footer>
+  );
+}
+````
+
+
+## `src/components/Header.jsx`
+
+````jsx
+import Statistics from './Statistics.jsx';
+
+export default function Header({ stats }) {
+  return (
+    <header className="hero">
+      <div className="container hero__inner">
+        <p className="eyebrow">Plataforma universitaria · SoTL Research Hub</p>
+        <h1 className="hero__title">
+          Repositorio de Revistas
+          <span className="hero__subtitle">Investigación en Docencia · SoTL</span>
+        </h1>
+        <p className="hero__lead">
+          Base de datos académica especializada en revistas científicas relacionadas con Scholarship of Teaching and
+          Learning (SoTL) e investigación en educación superior. Filtra, explora y accede directamente a los portales de
+          envío de contribuciones.
+        </p>
+        <p className="hero__author">Autor: Luis Vargas Fernández</p>
+        {stats && <Statistics stats={stats} />}
+      </div>
+    </header>
+  );
+}
+````
+
+
+## `src/components/Icons.jsx`
+
+````jsx
+const base = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: false };
+
+export const IconExternal = (p) => (
+  <svg {...base} {...p}><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+);
+export const IconSearch = (p) => (
+  <svg {...base} {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+);
+export const IconGrid = (p) => (
+  <svg {...base} {...p}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+);
+export const IconList = (p) => (
+  <svg {...base} {...p}><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" /></svg>
+);
+export const IconFilter = (p) => (
+  <svg {...base} {...p}><path d="M3 5h18l-7 8v6l-4-2v-4z" /></svg>
+);
+export const IconClose = (p) => (
+  <svg {...base} {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
+export const IconChevron = (p) => (
+  <svg {...base} {...p}><path d="M6 9l6 6 6-6" /></svg>
+);
+````
+
+
+## `src/components/JournalCard.jsx`
+
+````jsx
+import { useId, useState } from 'react';
+import { DetailList, IndexTags, JournalLinks, JournalTags, formatIssn } from './JournalParts.jsx';
+import { IconChevron } from './Icons.jsx';
+
+export default function JournalCard({ journal: j }) {
+  const [open, setOpen] = useState(false);
+  const uid = useId();
+  const body = j.instrucciones[0] || j.descripcion;
+  const bodyLabel = j.instrucciones[0] ? 'Instrucciones para autores' : 'Características (Catastro)';
+  const basic = !j.areas.length && !j.cuartil && !j.acceso;
+
+  return (
+    <article className="card" aria-labelledby={`${uid}-t`}>
+      <header className="card__head">
+        <h3 className="card__title" id={`${uid}-t`}>{j.titulo}</h3>
+        <JournalTags j={j} />
+      </header>
+
+      <IndexTags j={j} />
+
+      <p className="card__meta">
+        {j.editorial && <span>{j.editorial}</span>}
+        {j.issn.length > 0 && <span>ISSN {formatIssn(j.issn)}</span>}
+      </p>
+
+      {body && (
+        <p className={`card__body${open ? '' : ' is-clamped'}`}>
+          <span className="card__bodylabel">{bodyLabel}: </span>
+          {body}
+        </p>
+      )}
+      {basic && <p className="card__note">Ficha básica del Catastro: sin área, cuartil ni tipo de acceso informados.</p>}
+
+      {open && <DetailList j={j} />}
+
+      <footer className="card__foot">
+        <button
+          type="button"
+          className="linkbtn"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? 'Ver menos' : 'Ver detalles'} <IconChevron className={open ? 'is-open' : ''} />
+        </button>
+        <JournalLinks j={j} />
+      </footer>
+    </article>
+  );
+}
+````
+
+
+## `src/components/JournalGrid.jsx`
+
+````jsx
+import JournalCard from './JournalCard.jsx';
+
+export default function JournalGrid({ journals }) {
+  return (
+    <div className="grid" role="list">
+      {journals.map((j) => (
+        <div role="listitem" key={j.id} className="grid__item">
+          <JournalCard journal={j} />
+        </div>
+      ))}
+    </div>
+  );
+}
+````
+
+
+## `src/components/JournalList.jsx`
+
+````jsx
+import { useId, useState } from 'react';
+import { DetailList, IndexTags, JournalLinks, JournalTags, formatIssn } from './JournalParts.jsx';
+import { IconChevron } from './Icons.jsx';
+
+function Row({ j }) {
+  const [open, setOpen] = useState(false);
+  const uid = useId();
+  return (
+    <li className="row">
+      <div className="row__main">
+        <h3 className="row__title" id={`${uid}-t`}>{j.titulo}</h3>
+        <JournalTags j={j} maxAreas={2} />
+        <IndexTags j={j} max={4} />
+        <p className="card__meta">
+          {j.editorial && <span>{j.editorial}</span>}
+          {j.issn.length > 0 && <span>ISSN {formatIssn(j.issn)}</span>}
+        </p>
+        {open && <DetailList j={j} />}
+        <button type="button" className="linkbtn" aria-expanded={open} aria-describedby={`${uid}-t`} onClick={() => setOpen((o) => !o)}>
+          {open ? 'Ver menos' : 'Ver detalles'} <IconChevron className={open ? 'is-open' : ''} />
+        </button>
+      </div>
+      <div className="row__aside">
+        <JournalLinks j={j} />
+      </div>
+    </li>
+  );
+}
+
+export default function JournalList({ journals }) {
+  return (
+    <ul className="rows">
+      {journals.map((j) => (
+        <Row key={j.id} j={j} />
+      ))}
+    </ul>
+  );
+}
+````
+
+
+## `src/components/JournalParts.jsx`
+
+````jsx
+import { IconExternal } from './Icons.jsx';
+
+export const formatIssn = (issn) =>
+  issn.map((i) => (i.tipo ? `${i.valor} (${i.tipo})` : i.valor)).join(' · ');
+
+export const indexLabel = (i) => (i.detalles.length ? `${i.nombre} · ${i.detalles.join('/')}` : i.nombre);
+
+/** Etiquetas pequeñas: SoTL, cuartil, acceso, país, áreas, idiomas. Solo se muestra lo que existe en los datos. */
+export function JournalTags({ j, maxAreas = 3 }) {
+  const country = j.paises.length ? j.paises : j.paisAlcance ? [j.paisAlcance] : [];
+  const areas = j.areas.slice(0, maxAreas);
+  const extraAreas = j.areas.length - areas.length;
+  return (
+    <ul className="tags" aria-label="Clasificación de la revista">
+      {j.esSoTL && <li className="tag tag--sotl" title="El archivo informa un enfoque SoTL para esta revista">SoTL</li>}
+      {j.cuartil && <li className={`tag tag--q${/^Q[1-4]$/.test(j.cuartil) ? j.cuartil[1] : '0'}`}>{j.cuartil}</li>}
+      {j.acceso && <li className="tag tag--access">{j.acceso}</li>}
+      {country.map((c) => (
+        <li className="tag tag--country" key={c}>{c}</li>
+      ))}
+      {areas.map((a) => (
+        <li className="tag tag--area" key={a}>{a}</li>
+      ))}
+      {extraAreas > 0 && <li className="tag tag--more">+{extraAreas} áreas</li>}
+      {j.idiomas.map((l) => (
+        <li className="tag tag--lang" key={l}>{l}</li>
+      ))}
+    </ul>
+  );
+}
+
+export function IndexTags({ j, max = 5 }) {
+  if (!j.indices.length) return null;
+  const shown = j.indices.slice(0, max);
+  const extra = j.indices.length - shown.length;
+  return (
+    <ul className="tags tags--index" aria-label="Índices de indexación">
+      {shown.map((i) => (
+        <li className="tag tag--index" key={i.nombre}>{indexLabel(i)}</li>
+      ))}
+      {extra > 0 && <li className="tag tag--more">+{extra} más</li>}
+      {j.indicesEntreOtros && <li className="tag tag--more" title="El Catastro indica «entre otros»">y otros</li>}
+    </ul>
+  );
+}
+
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+
+/**
+ * Botones de enlace. Reglas (ver README):
+ *  - «Enviar contribución» solo si el enlace del Excel apunta a una ruta/sistema de envío reconocible.
+ *  - Si el Excel trae un enlace general, se rotula «Consultar revista» (no se presenta como portal de envío).
+ *  - Sin enlace: se informa que no está disponible.
+ */
+export function JournalLinks({ j }) {
+  const name = j.titulo;
+  const submit = j.enlaceEnvioTipo === 'envio' ? j.enlaceEnvio : '';
+  const site = j.enlaceEnvioTipo === 'sitio' ? j.enlaceEnvio : j.enlaceSitio;
+  if (!submit && !site) {
+    return <p className="links__none">Enlace no disponible en los archivos de origen.</p>;
+  }
+  return (
+    <div className="links">
+      {submit && (
+        <a className="btn btn--primary btn--sm" href={submit} {...ext} aria-label={`Enviar contribución a ${name} (se abre en una pestaña nueva)`}>
+          Enviar contribución <IconExternal />
+        </a>
+      )}
+      {site && (
+        <a
+          className={`btn btn--sm ${submit ? 'btn--ghost' : 'btn--primary'}`}
+          href={site}
+          {...ext}
+          aria-label={`Consultar revista ${name} (se abre en una pestaña nueva)`}
+          title={submit ? 'Sitio de la revista' : 'Enlace general: no está confirmado como portal de envío'}
+        >
+          Consultar revista <IconExternal />
+        </a>
+      )}
+    </div>
+  );
+}
+
+export function DetailList({ j }) {
+  const rows = [
+    ['Editorial', j.editorial],
+    ['ISSN', formatIssn(j.issn)],
+    ['Costo de publicación (APC)', j.apc],
+    ['Enfoque SoTL', j.enfoqueSoTL],
+    ['Observaciones', j.observaciones.join(' · ')],
+    ['Instrucciones para autores', j.instrucciones.join('\n')],
+    ['Características (Catastro)', j.instrucciones.length ? j.descripcion : ''],
+    ['Índices (texto original)', j.indicesOriginal],
+    ['Otros títulos', j.titulosAlternativos.join(' · ')],
+    ['Región / alcance', j.regiones.join(', ')],
+    ['Fuente de los datos', [...new Set(j.fuentes.map((f) => `${f.archivo} (fila ${f.fila})`))].join(' · ')],
+  ].filter(([, v]) => v);
+  return (
+    <dl className="detail">
+      {rows.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+````
+
+
+## `src/components/MultiSelect.jsx`
+
+````jsx
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { IconChevron } from './Icons.jsx';
+import { normalizeText } from '../utils/text.js';
+
+/**
+ * Selector múltiple accesible: botón + lista de casillas nativas (teclado y lectores de pantalla).
+ * Selección vacía = «Todos». Dentro de la misma categoría la lógica es OR (ver filterJournals.js).
+ */
+export default function MultiSelect({ facet, options, selected, onChange }) {
+  const uid = useId();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const root = useRef(null);
+  const button = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (root.current && !root.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  const labelOf = useMemo(() => new Map(options.map((o) => [o.value, o.label])), [options]);
+  const visible = useMemo(() => {
+    const nq = normalizeText(q.trim());
+    return nq ? options.filter((o) => normalizeText(o.label).includes(nq)) : options;
+  }, [options, q]);
+
+  const toggle = (value) =>
+    onChange(selected.includes(value) ? selected.filter((v) => v !== value) : [...selected, value]);
+
+  const summary =
+    selected.length === 0
+      ? facet.allLabel
+      : selected.length === 1
+        ? (labelOf.get(selected[0]) ?? selected[0])
+        : `${labelOf.get(selected[0]) ?? selected[0]} +${selected.length - 1}`;
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape' && open) {
+      e.stopPropagation();
+      setOpen(false);
+      button.current?.focus();
+    }
+  };
+
+  return (
+    <div className="field ms" ref={root} onKeyDown={onKeyDown}>
+      <label className="field__label" htmlFor={`${uid}-btn`}>{facet.label}</label>
+      <button
+        id={`${uid}-btn`}
+        ref={button}
+        type="button"
+        className={`ms__button${selected.length ? ' is-active' : ''}`}
+        aria-expanded={open}
+        aria-controls={`${uid}-panel`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="ms__summary">{summary}</span>
+        <IconChevron className={`ms__caret${open ? ' is-open' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="ms__panel" id={`${uid}-panel`} role="group" aria-label={facet.label}>
+          {options.length > 8 && (
+            <input
+              type="search"
+              className="ms__filter"
+              placeholder={`Buscar en ${facet.label.toLowerCase()}…`}
+              aria-label={`Buscar dentro de: ${facet.label}`}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              autoFocus
+            />
+          )}
+          <label className="ms__opt ms__opt--all">
+            <input type="checkbox" checked={selected.length === 0} onChange={() => onChange([])} />
+            <span>{facet.allLabel}</span>
+          </label>
+          <ul className="ms__list">
+            {visible.map((o) => (
+              <li key={o.value}>
+                <label className="ms__opt">
+                  <input type="checkbox" checked={selected.includes(o.value)} onChange={() => toggle(o.value)} />
+                  <span className="ms__text">{o.label}</span>
+                  <span className="ms__count" aria-label={`${o.count} revistas`}>{o.count}</span>
+                </label>
+              </li>
+            ))}
+            {visible.length === 0 && <li className="ms__none">Sin coincidencias</li>}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+````
+
+
+## `src/components/Pagination.jsx`
+
+````jsx
+import { PAGE_SIZES } from '../data/schema.js';
+
+function pageItems(page, count) {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const set = new Set([1, count, page, page - 1, page + 1]);
+  if (page <= 3) [2, 3, 4].forEach((n) => set.add(n));
+  if (page >= count - 2) [count - 1, count - 2, count - 3].forEach((n) => set.add(n));
+  const sorted = [...set].filter((n) => n >= 1 && n <= count).sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((n, i) => {
+    if (i && n - sorted[i - 1] > 1) out.push('…');
+    out.push(n);
+  });
+  return out;
+}
+
+export default function Pagination({ page, pageCount, onPage, pageSize, onPageSize }) {
+  if (pageCount < 1) return null;
+  return (
+    <nav className="pager" aria-label="Paginación de resultados">
+      <div className="pager__pages">
+        <button type="button" className="pager__btn" onClick={() => onPage(page - 1)} disabled={page <= 1}>
+          ← Anterior
+        </button>
+        {pageItems(page, pageCount).map((it, i) =>
+          it === '…' ? (
+            <span className="pager__gap" key={`g${i}`} aria-hidden="true">…</span>
+          ) : (
+            <button
+              type="button"
+              key={it}
+              className={`pager__btn${it === page ? ' is-current' : ''}`}
+              aria-current={it === page ? 'page' : undefined}
+              aria-label={`Página ${it}`}
+              onClick={() => onPage(it)}
+            >
+              {it}
+            </button>
+          ),
+        )}
+        <button type="button" className="pager__btn" onClick={() => onPage(page + 1)} disabled={page >= pageCount}>
+          Siguiente →
+        </button>
+      </div>
+      <label className="pager__size">
+        Por página
+        <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>{n}</option>
+          ))}
+        </select>
+      </label>
+    </nav>
+  );
+}
+````
+
+
+## `src/components/SearchBar.jsx`
+
+````jsx
+import { IconSearch } from './Icons.jsx';
+
+export default function SearchBar({ value, onChange }) {
+  return (
+    <div className="field">
+      <label className="field__label" htmlFor="busqueda-general">Búsqueda general</label>
+      <div className="search">
+        <IconSearch className="search__icon" />
+        <input
+          id="busqueda-general"
+          className="search__input"
+          type="search"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Revista, editorial, ISSN, país…"
+          autoComplete="off"
+          spellCheck="false"
+        />
+      </div>
+    </div>
+  );
+}
+````
+
+
+## `src/components/Statistics.jsx`
+
+````jsx
+const nf = new Intl.NumberFormat('es-CL');
+
+const ITEMS = [
+  { key: 'revistas', label: 'Revistas' },
+  { key: 'paises', label: 'Países' },
+  { key: 'indices', label: 'Índices de indexación' },
+  { key: 'areas', label: 'Áreas de conocimiento' },
+];
+
+export default function Statistics({ stats }) {
+  return (
+    <dl className="stats" aria-label="Indicadores del repositorio">
+      {ITEMS.map((it) => (
+        <div className="stat" key={it.key}>
+          <dd className="stat__value">{nf.format(stats[it.key])}</dd>
+          <dt className="stat__label">{it.label}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+````
+
+
+## `src/components/Toolbar.jsx`
+
+````jsx
+import { SORTS } from '../data/schema.js';
+import { IconGrid, IconList } from './Icons.jsx';
+
+export default function Toolbar({ sortKey, onSort, view, onView, shown, total }) {
+  return (
+    <div className="toolbar">
+      <p className="toolbar__count" role="status">
+        Mostrando <strong>{shown}</strong> de <strong>{total}</strong> revistas
+      </p>
+      <div className="toolbar__controls">
+        <label className="toolbar__sort">
+          <span>Ordenar por</span>
+          <select value={sortKey} onChange={(e) => onSort(e.target.value)}>
+            {SORTS.map((s) => (
+              <option key={s.key} value={s.key}>{s.label}</option>
+            ))}
+          </select>
+        </label>
+        <div className="seg" role="group" aria-label="Tipo de vista">
+          <button type="button" className={view === 'cards' ? 'is-on' : ''} aria-pressed={view === 'cards'} onClick={() => onView('cards')}>
+            <IconGrid /> Tarjetas
+          </button>
+          <button type="button" className={view === 'list' ? 'is-on' : ''} aria-pressed={view === 'list'} onClick={() => onView('list')}>
+            <IconList /> Lista
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+````
+
+
+## `src/data/schema.js`
+
+````js
+// Definición de los filtros (facetas) y de los criterios de ordenamiento.
+// Los textos visibles al usuario viven aquí para poder cambiarlos sin tocar la lógica.
+
+/** Valores centinela: representan «dato ausente» sin inventar información. */
+export const NONE = '__none__';
+export const INTERNATIONAL = '__internacional__';
+
+export const FACETS = [
+  { key: 'indices', label: 'Nivel de indexación', allLabel: 'Todos los índices', noneLabel: 'Sin índices informados' },
+  {
+    key: 'paises',
+    label: 'País de la revista',
+    allLabel: 'Todos los países',
+    noneLabel: 'País no informado',
+    specials: { [INTERNATIONAL]: 'Internacional (sin país)' },
+  },
+  { key: 'areas', label: 'Área de conocimiento', allLabel: 'Todas las áreas', noneLabel: 'Área no informada' },
+  { key: 'cuartil', label: 'Cuartil / impacto', allLabel: 'Todos los cuartiles', noneLabel: 'Sin información disponible' },
+  { key: 'acceso', label: 'Tipo de acceso', allLabel: 'Todos los tipos', noneLabel: 'No informado' },
+  { key: 'idiomas', label: 'Idioma de publicación', allLabel: 'Todos los idiomas', noneLabel: 'Idioma no informado' },
+];
+
+export const SORTS = [
+  { key: 'nombre', label: 'Nombre de la revista (A–Z)' },
+  { key: 'pais', label: 'País' },
+  { key: 'area', label: 'Área de conocimiento' },
+  { key: 'indexacion', label: 'Índices de indexación (más a menos)' },
+  { key: 'cuartil', label: 'Cuartil (Q1 → Q4)' },
+];
+
+export const PAGE_SIZES = [12, 24, 48];
+
+/** Orden de comparación solo entre cuartiles reales; el resto queda después, sin equipararlo. */
+export const QUARTILE_RANK = { Q1: 1, Q2: 2, Q3: 3, Q4: 4, 'Sin cuartil JIF': 5, 'Sin cuartil Scopus': 6 };
+
+export const DATA_URL = 'data/revistas.json';
+````
+
+
+## `src/hooks/useJournals.js`
+
+````js
+import { useCallback, useEffect, useState } from 'react';
+import { DATA_URL } from '../data/schema.js';
+import { prepareJournals } from '../utils/normalizeData.js';
+
+/** Carga y valida public/data/revistas.json. Estados: loading | error | ready. */
+export function useJournals() {
+  const [state, setState] = useState({ status: 'loading', journals: [], meta: {}, error: '' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState((s) => ({ ...s, status: 'loading', error: '' }));
+    // BASE_URL es './' (vite.config.js): la ruta es relativa a la página, no a tu computador.
+    fetch(`${import.meta.env.BASE_URL}${DATA_URL}`, { signal: controller.signal, cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`No se pudo leer ${DATA_URL} (HTTP ${res.status}).`);
+        return res.json();
+      })
+      .then((raw) => {
+        const { journals, meta } = prepareJournals(raw);
+        setState({ status: 'ready', journals, meta, error: '' });
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        const msg = err instanceof SyntaxError ? 'El archivo de datos no es un JSON válido.' : err.message;
+        setState({ status: 'error', journals: [], meta: {}, error: msg });
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { ...state, retry };
+}
+````
+
+
+## `src/main.jsx`
+
+````jsx
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/plus-jakarta-sans';
+import App from './App.jsx';
+import './styles.css';
+
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
+````
+
+
+## `src/styles.css`
+
+````css
+/* ==========================================================================
+   SoTL Research Hub — estilos
+   Todos los colores viven en variables (:root). Cámbialos aquí para re-tematizar.
+   ========================================================================== */
+:root {
+  --bg: #170b20;            /* fondo principal */
+  --surface: #24132f;       /* tarjetas y paneles */
+  --surface-2: #2e1a3c;     /* superficies elevadas (campos, listas) */
+  --grad-from: #a52dd0;     /* degradado superior */
+  --grad-to: #8611b5;
+  --accent: #c54de8;        /* acento violeta brillante */
+  --highlight: #ffe500;     /* títulos y cifras destacadas */
+  --text: #f7f1fc;          /* texto principal */
+  --text-2: #bca7cb;        /* texto secundario */
+  --border: rgba(197, 77, 232, 0.28);
+  --border-strong: rgba(197, 77, 232, 0.55);
+  --shadow: 0 10px 30px rgba(8, 2, 14, 0.45);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+code { background: var(--surface-2); padding: 0.1em 0.4em; border-radius: 6px; font-size: 0.9em; }
+
+:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+.container { width: min(1280px, 100% - 32px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--highlight); color: #170b20; padding: 8px 14px; border-radius: 8px; z-index: 50; font-weight: 700; }
+.skip:focus { left: 8px; }
+
+/* ---------- Encabezado ---------- */
+.hero {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(255, 229, 0, 0.16), transparent 60%),
+    linear-gradient(135deg, var(--grad-from), var(--grad-to));
+  padding: clamp(28px, 5vw, 56px) 0 clamp(28px, 4vw, 44px);
+  border-bottom: 1px solid var(--border);
+}
+.eyebrow {
+  display: inline-block;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(23, 11, 32, 0.35); border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.hero__title { margin-top: 18px; font-size: clamp(2.1rem, 5.5vw, 3.8rem); line-height: 1.04; font-weight: 800; letter-spacing: -0.02em; }
+.hero__subtitle { display: block; margin-top: 6px; color: var(--highlight); font-size: 0.62em; font-weight: 800; letter-spacing: -0.01em; }
+.hero__lead { margin-top: 18px; max-width: 70ch; color: #f3e6fb; font-size: clamp(0.98rem, 1.6vw, 1.1rem); }
+.hero__author { margin-top: 12px; font-weight: 700; color: #fff; opacity: 0.92; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.stat {
+  display: flex; flex-direction: column-reverse; gap: 2px;
+  padding: 16px 18px; border-radius: var(--radius-sm);
+  background: rgba(23, 11, 32, 0.38); border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.stat__value { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; color: var(--highlight); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.stat__label { font-size: 0.82rem; font-weight: 600; color: #f3e6fb; }
+
+/* ---------- Estructura ---------- */
+.layout { display: grid; grid-template-columns: 1fr; gap: 24px; padding: 28px 0 48px; align-items: start; }
+.layout__full, .layout > .state { grid-column: 1 / -1; }
+.layout__results { min-width: 0; outline: none; scroll-margin-top: 16px; }
+@media (min-width: 980px) {
+  .layout { grid-template-columns: 340px minmax(0, 1fr); }
+  .layout__aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  .layout__aside .filters-toggle { display: none; }
+  .layout__filters { display: block !important; }
+}
+@media (max-width: 979px) {
+  .layout__filters { display: none; }
+  .layout__aside.is-open .layout__filters { display: block; margin-top: 12px; }
+  .filters-toggle { width: 100%; justify-content: center; }
+}
+
+/* ---------- Paneles y campos ---------- */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.panel__title { font-size: 1.15rem; font-weight: 800; color: var(--highlight); margin-bottom: 16px; }
+.filters { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; position: relative; min-width: 0; }
+.field__label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+
+.search { position: relative; }
+.search__icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); }
+.search__input, .ms__filter, select {
+  width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 11px 12px; min-height: 44px; color: var(--text);
+}
+.search__input { padding-left: 38px; }
+.search__input::placeholder, .ms__filter::placeholder { color: var(--text-2); opacity: 0.85; }
+select { appearance: none; padding-right: 34px; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+option { background: var(--surface); color: var(--text); }
+
+/* Selector múltiple */
+.ms__button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer;
+}
+.ms__button:hover { border-color: var(--border-strong); }
+.ms__button.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ms__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ms__caret { flex: none; color: var(--text-2); transition: transform 0.15s; }
+.ms__caret.is-open { transform: rotate(180deg); }
+.ms__panel { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px; display: grid; gap: 6px; }
+.ms__list { max-height: 240px; overflow: auto; display: grid; gap: 2px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.ms__opt { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+.ms__opt:hover { background: rgba(197, 77, 232, 0.14); }
+.ms__opt--all { font-weight: 700; border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+.ms__opt input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
+.ms__text { flex: 1; min-width: 0; }
+.ms__count { font-size: 0.78rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ms__none { color: var(--text-2); padding: 8px; font-size: 0.9rem; }
+
+/* ---------- Botones ---------- */
+.btn { white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid transparent; font-weight: 700; cursor: pointer; text-decoration: none; line-height: 1.2; transition: filter 0.15s, transform 0.05s;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: linear-gradient(135deg, var(--grad-from), var(--grad-to)); color: #fff; box-shadow: 0 6px 16px rgba(134, 17, 181, 0.45); }
+.btn--primary:hover { filter: brightness(1.12); }
+.btn--ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--ghost:hover { background: rgba(197, 77, 232, 0.14); }
+.btn--sm { min-height: 40px; padding: 8px 14px; font-size: 0.88rem; }
+.filters__actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 4px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--highlight); }
+.badge { background: var(--highlight); color: #170b20; font-size: 0.75rem; border-radius: 999px; padding: 1px 8px; font-weight: 800; }
+.filters__hint { font-size: 0.82rem; color: var(--text-2); }
+.filters__count { padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2); }
+.filters__count strong, .toolbar__count strong { color: var(--highlight); }
+.linkbtn { background: none; border: 0; padding: 6px 2px; color: var(--accent); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; }
+.linkbtn:hover { text-decoration: underline; }
+.linkbtn svg { transition: transform 0.15s; }
+.linkbtn svg.is-open { transform: rotate(180deg); }
+
+/* ---------- Barra de resultados ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.toolbar__count { font-size: 1.05rem; }
+.toolbar__controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.toolbar__sort { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-2); }
+.toolbar__sort select { width: auto; min-width: 220px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; border-radius: 999px; padding: 8px 14px; min-height: 38px; cursor: pointer; font-weight: 700; color: var(--text-2); }
+.seg button.is-on { background: linear-gradient(135deg, var(--grad-from), var(--grad-to)); color: #fff; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; background: rgba(197, 77, 232, 0.16); border: 1px solid var(--border-strong); border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; min-height: 32px; text-align: left; }
+.chip:hover { background: rgba(197, 77, 232, 0.3); }
+
+/* ---------- Tarjetas ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.grid__item { display: flex; min-width: 0; }
+.card {
+  display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.card__head { display: grid; gap: 10px; }
+.card__title { font-size: 1.08rem; font-weight: 800; line-height: 1.25; color: var(--text); }
+.card__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.84rem; color: var(--text-2); }
+.card__body { font-size: 0.9rem; color: var(--text); }
+.card__body.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.card__bodylabel { color: var(--text-2); font-weight: 700; }
+.card__note { font-size: 0.82rem; color: var(--text-2); font-style: italic; }
+.card__foot { margin-top: auto; display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links__none { font-size: 0.85rem; color: var(--text-2); }
+
+.detail { display: grid; gap: 10px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 0.86rem; }
+.detail dt { color: var(--text-2); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.detail dd { white-space: pre-line; }
+
+/* ---------- Etiquetas ---------- */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; font-size: 0.74rem; font-weight: 700; line-height: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(197, 77, 232, 0.12); color: #ecd9f7; }
+.tag--sotl { background: var(--highlight); color: #170b20; border-color: var(--highlight); }
+.tag--q1 { background: linear-gradient(135deg, var(--grad-from), var(--grad-to)); color: #fff; border-color: transparent; }
+.tag--q2 { background: rgba(197, 77, 232, 0.4); color: #fff; border-color: var(--accent); }
+.tag--q3 { background: rgba(197, 77, 232, 0.22); color: #fff; border-color: var(--border-strong); }
+.tag--q4, .tag--q0 { background: transparent; color: var(--text-2); border-color: var(--border-strong); }
+.tag--access { background: transparent; color: var(--highlight); border-color: rgba(255, 229, 0, 0.55); }
+.tag--country { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.25); color: var(--text); }
+.tag--area { background: rgba(197, 77, 232, 0.12); }
+.tag--lang { background: transparent; color: var(--text-2); }
+.tag--index { background: var(--surface-2); color: #ecd9f7; font-weight: 600; }
+.tag--more { background: transparent; color: var(--text-2); border-style: dashed; }
+.tags--index .tag { padding: 5px 9px; }
+
+/* ---------- Vista de lista ---------- */
+.rows { display: grid; gap: 12px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.row:hover { border-color: var(--border-strong); }
+.row__main { display: grid; gap: 8px; min-width: 0; justify-items: start; }
+.row__main .tags, .row__main .detail { width: 100%; }
+.row__title { font-size: 1.05rem; font-weight: 800; }
+.row__aside { display: flex; justify-content: flex-end; }
+.row__aside .links { justify-content: flex-end; }
+@media (max-width: 720px) {
+  .row { grid-template-columns: 1fr; }
+  .row__aside, .row__aside .links { justify-content: flex-start; }
+}
+
+/* ---------- Paginación y estados ---------- */
+.pager { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-top: 26px; }
+.pager__pages { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pager__btn { min-width: 40px; min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 700; }
+.pager__btn:hover:not(:disabled) { border-color: var(--accent); }
+.pager__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pager__btn.is-current { background: linear-gradient(135deg, var(--grad-from), var(--grad-to)); border-color: transparent; color: #fff; }
+.pager__gap { padding: 0 4px; color: var(--text-2); }
+.pager__size { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.85rem; }
+.pager__size select { width: auto; min-width: 76px; }
+.results__reset { margin-top: 10px; text-align: center; }
+
+.state { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: 36px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }
+.state__title { font-size: 1.2rem; font-weight: 800; color: var(--highlight); }
+.state p { max-width: 60ch; color: var(--text-2); }
+.state--error { border-color: #ff7a90; }
+.state--error .state__title { color: #ffb3c0; }
+
+.footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--text-2); font-size: 0.9rem; }
+.footer__small { margin-top: 6px; font-size: 0.8rem; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar__sort { width: 100%; flex-direction: column; align-items: stretch; }
+  .toolbar__sort select { width: 100%; min-width: 0; }
+  .toolbar__controls { width: 100%; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; justify-content: center; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .pager { justify-content: center; }
+}
+````
+
+
+## `src/utils/filterJournals.js`
+
+````js
+import { FACETS, INTERNATIONAL, NONE, QUARTILE_RANK } from '../data/schema.js';
+import { normalizeText } from './text.js';
+
+const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+/** Valores de una revista para una faceta. Si no tiene ninguno, devuelve [NONE] (dato no informado). */
+export function facetValues(journal, key) {
+  let values;
+  switch (key) {
+    case 'indices':
+      values = journal.indices.map((i) => i.nombre);
+      break;
+    case 'paises':
+      values = journal.paises.length ? journal.paises : journal.paisAlcance ? [INTERNATIONAL] : [];
+      break;
+    case 'areas':
+      values = journal.areas;
+      break;
+    case 'cuartil':
+      values = journal.cuartil ? [journal.cuartil] : [];
+      break;
+    case 'acceso':
+      values = journal.acceso ? [journal.acceso] : [];
+      break;
+    case 'idiomas':
+      values = journal.idiomas;
+      break;
+    default:
+      values = [];
+  }
+  return values.length ? values : [NONE];
+}
+
+export const emptyFilters = () => Object.fromEntries(FACETS.map((f) => [f.key, []]));
+
+export const countActiveFilters = (filters) => FACETS.reduce((n, f) => n + (filters[f.key]?.length ?? 0), 0);
+
+export const sameFilters = (a, b) => FACETS.every((f) => a[f.key].length === b[f.key].length && a[f.key].every((v) => b[f.key].includes(v)));
+
+/**
+ * Lógica de combinación:
+ *  - Entre categorías distintas: AND (la revista debe cumplir todas las categorías con selección).
+ *  - Dentro de una categoría: OR (basta con que tenga uno de los valores elegidos).
+ *  - Búsqueda general: cada palabra debe aparecer (AND) en alguno de los campos; ignora tildes y mayúsculas.
+ *  - Categoría sin selección = «Todos» (no restringe).
+ */
+export function applyFilters(journals, { query = '', filters = emptyFilters() } = {}) {
+  const tokens = normalizeText(query).split(/\s+/).filter(Boolean);
+  const active = FACETS.filter((f) => filters[f.key]?.length);
+  if (!tokens.length && !active.length) return journals;
+  return journals.filter((j) => {
+    if (tokens.some((t) => !j.busqueda.includes(t))) return false;
+    return active.every((f) => {
+      const wanted = filters[f.key];
+      return facetValues(j, f.key).some((v) => wanted.includes(v));
+    });
+  });
+}
+
+/** Opciones de cada faceta con su conteo, ordenadas por frecuencia y luego alfabéticamente. «No informado» va al final. */
+export function buildFacetOptions(journals) {
+  const result = {};
+  for (const facet of FACETS) {
+    const counts = new Map();
+    for (const j of journals) {
+      for (const v of new Set(facetValues(j, facet.key))) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    const label = (v) => (v === NONE ? facet.noneLabel : (facet.specials?.[v] ?? v));
+    const rank = (v) => (v === NONE ? 2 : facet.specials?.[v] ? 1 : 0);
+    result[facet.key] = [...counts.entries()]
+      .map(([value, count]) => ({ value, label: label(value), count }))
+      .sort((a, b) => rank(a.value) - rank(b.value) || (facet.key === 'cuartil' ? quartileCompare(a.value, b.value) : b.count - a.count || collator.compare(a.label, b.label)));
+  }
+  return result;
+}
+
+const quartileRankOf = (q) => QUARTILE_RANK[q] ?? 99;
+const quartileCompare = (a, b) => quartileRankOf(a) - quartileRankOf(b);
+
+const firstOf = (list) => (list.length ? list[0] : '');
+const byTitle = (a, b) => collator.compare(a.titulo, b.titulo);
+// Los registros sin dato van siempre al final, sea cual sea el criterio.
+const emptyLast = (va, vb, cmp) => (!va && !vb ? 0 : !va ? 1 : !vb ? -1 : cmp(va, vb));
+
+export function sortJournals(journals, key) {
+  const list = [...journals];
+  switch (key) {
+    case 'pais':
+      return list.sort((a, b) => emptyLast(firstOf(a.paises), firstOf(b.paises), collator.compare) || byTitle(a, b));
+    case 'area':
+      return list.sort((a, b) => emptyLast(firstOf(a.areas), firstOf(b.areas), collator.compare) || byTitle(a, b));
+    case 'indexacion':
+      return list.sort((a, b) => b.indices.length - a.indices.length || byTitle(a, b));
+    case 'cuartil':
+      return list.sort(
+        (a, b) => emptyLast(a.cuartil, b.cuartil, (x, y) => quartileRankOf(x) - quartileRankOf(y)) || byTitle(a, b),
+      );
+    case 'nombre':
+    default:
+      return list.sort(byTitle);
+  }
+}
+
+/** Etiqueta legible de un valor de faceta (para chips de filtros activos). */
+export function facetValueLabel(facetKey, value) {
+  const facet = FACETS.find((f) => f.key === facetKey);
+  if (value === NONE) return facet.noneLabel;
+  return facet.specials?.[value] ?? value;
+}
+````
+
+
+## `src/utils/normalizeData.js`
+
+````js
+import { normalizeText, safeHref } from './text.js';
+
+const asArray = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+const asString = (v) => (typeof v === 'string' ? v.trim() : '');
+
+/**
+ * Valida el JSON generado por scripts/excel_to_json.py y deja cada revista con una forma
+ * predecible (arreglos siempre arreglos, textos siempre textos, enlaces seguros).
+ * Lanza un Error con un mensaje legible si la estructura no es la esperada.
+ */
+export function prepareJournals(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.revistas)) {
+    throw new Error('El archivo de datos no tiene la estructura esperada (falta la lista «revistas»).');
+  }
+  const seen = new Set();
+  const journals = [];
+  raw.revistas.forEach((r, i) => {
+    const titulo = asString(r?.titulo);
+    if (!titulo) throw new Error(`La revista número ${i + 1} no tiene título.`);
+    let id = asString(r.id) || `revista-${i + 1}`;
+    if (seen.has(id)) id = `${id}-${i + 1}`;
+    seen.add(id);
+
+    const indices = asArray(r.indices)
+      .map((x) => ({ nombre: asString(x?.nombre), detalles: asArray(x?.detalles).map(asString).filter(Boolean) }))
+      .filter((x) => x.nombre);
+    const issn = asArray(r.issn)
+      .map((x) => ({ valor: asString(x?.valor), tipo: asString(x?.tipo) }))
+      .filter((x) => x.valor);
+
+    const j = {
+      id,
+      titulo,
+      titulosAlternativos: asArray(r.titulosAlternativos).map(asString).filter(Boolean),
+      fuentes: asArray(r.fuentes),
+      esSoTL: Boolean(r.esSoTL),
+      enfoqueSoTL: asString(r.enfoqueSoTL),
+      areas: asArray(r.areas).map(asString).filter(Boolean),
+      regiones: asArray(r.regiones).map(asString).filter(Boolean),
+      paises: asArray(r.paises).map(asString).filter(Boolean),
+      paisAlcance: asString(r.paisAlcance),
+      paisOriginal: asArray(r.paisOriginal).map(asString).filter(Boolean),
+      editorial: asString(r.editorial),
+      issn,
+      cuartil: asString(r.cuartil),
+      acceso: asString(r.acceso),
+      idiomas: asArray(r.idiomas).map(asString).filter(Boolean),
+      apc: asString(r.apc),
+      indices,
+      indicesEntreOtros: Boolean(r.indicesEntreOtros),
+      indicesOriginal: asString(r.indicesOriginal),
+      instrucciones: asArray(r.instrucciones).map(asString).filter(Boolean),
+      descripcion: asString(r.descripcion),
+      observaciones: asArray(r.observaciones).map(asString).filter(Boolean),
+      enlaceEnvio: safeHref(r.enlaceEnvio),
+      enlaceEnvioTipo: asString(r.enlaceEnvioTipo),
+      enlaceSitio: safeHref(r.enlaceSitio),
+    };
+    // Texto de búsqueda precalculado (sin tildes, minúsculas). Cubre todos los campos pedidos.
+    j.busqueda = normalizeText(
+      [
+        j.titulo,
+        ...j.titulosAlternativos,
+        j.editorial,
+        ...j.issn.flatMap((x) => [x.valor, x.valor.replace('-', '')]),
+        ...j.paises,
+        ...j.paisOriginal,
+        ...j.regiones,
+        ...j.areas,
+        ...j.indices.flatMap((x) => [x.nombre, ...x.detalles]),
+        j.indicesOriginal,
+        j.cuartil,
+        j.acceso,
+        ...j.idiomas,
+        j.apc,
+        ...j.observaciones,
+        ...j.instrucciones,
+        j.descripcion,
+        j.enfoqueSoTL,
+      ].join(' | '),
+    );
+    journals.push(j);
+  });
+  return { journals, meta: raw.meta ?? {} };
+}
+
+/** Indicadores del encabezado, calculados a partir de las revistas cargadas (nunca escritos a mano). */
+export function computeStats(journals) {
+  const paises = new Set();
+  const indices = new Set();
+  const areas = new Set();
+  for (const j of journals) {
+    j.paises.forEach((p) => paises.add(p));
+    j.indices.forEach((i) => indices.add(i.nombre));
+    j.areas.forEach((a) => areas.add(a));
+  }
+  return { revistas: journals.length, paises: paises.size, indices: indices.size, areas: areas.size };
+}
+````
+
+
+## `src/utils/text.js`
+
+````js
+/** Minúsculas y sin tildes, para búsquedas que ignoran mayúsculas y acentos («educacion» encuentra «Educación»). */
+export function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
+
+/** Devuelve la URL solo si es http/https válida; en cualquier otro caso, ''. Evita esquemas como javascript:. */
+export function safeHref(url) {
+  if (!url || typeof url !== 'string') return '';
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+````
+
+
+## `tests/filterJournals.test.js`
+
+````js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { prepareJournals, computeStats } from '../src/utils/normalizeData.js';
+import { applyFilters, emptyFilters, buildFacetOptions, sortJournals } from '../src/utils/filterJournals.js';
+import { NONE } from '../src/data/schema.js';
+import { safeHref } from '../src/utils/text.js';
+
+const raw = JSON.parse(readFileSync(new URL('../public/data/revistas.json', import.meta.url), 'utf-8'));
+const { journals } = prepareJournals(raw);
+const f = (patch) => ({ ...emptyFilters(), ...patch });
+
+test('se cargan todas las revistas del JSON y los títulos no se repiten', () => {
+  assert.equal(journals.length, raw.revistas.length);
+  assert.equal(new Set(journals.map((j) => j.id)).size, journals.length);
+});
+
+test('los indicadores calculados coinciden con los metadatos del script de datos', () => {
+  const s = computeStats(journals);
+  assert.deepEqual(s, raw.meta.totales);
+});
+
+test('sin filtros devuelve todas; «Todos» (selección vacía) no restringe', () => {
+  assert.equal(applyFilters(journals, { query: '', filters: emptyFilters() }).length, journals.length);
+});
+
+test('OR dentro de una categoría, AND entre categorías', () => {
+  const scopus = applyFilters(journals, { filters: f({ indices: ['Scopus'] }) });
+  const wos = applyFilters(journals, { filters: f({ indices: ['Web of Science'] }) });
+  const either = applyFilters(journals, { filters: f({ indices: ['Scopus', 'Web of Science'] }) });
+  const both = applyFilters(journals, { filters: f({ indices: ['Scopus'], areas: ['Educación Superior'] }) });
+  const union = new Set([...scopus, ...wos]);
+  assert.equal(either.length, union.size);
+  assert.ok(both.length > 0 && both.length < scopus.length);
+  assert.ok(both.every((j) => j.indices.some((i) => i.nombre === 'Scopus') && j.areas.includes('Educación Superior')));
+});
+
+test('la búsqueda ignora tildes y mayúsculas, y admite coincidencias parciales', () => {
+  const a = applyFilters(journals, { query: 'EDUCACION SUPERIOR' });
+  const b = applyFilters(journals, { query: 'educación superior' });
+  assert.equal(a.length, b.length);
+  assert.ok(a.length > 0);
+  assert.ok(applyFilters(journals, { query: 'scielo' }).length > 0);
+  assert.ok(applyFilters(journals, { query: '0018-1560' }).length === 1); // por ISSN
+  assert.equal(applyFilters(journals, { query: 'zzzz-no-existe' }).length, 0);
+});
+
+test('la búsqueda se combina con los filtros', () => {
+  const q = applyFilters(journals, { query: 'nursing', filters: f({ cuartil: ['Q1'] }) });
+  assert.ok(q.every((j) => j.cuartil === 'Q1'));
+});
+
+test('registros sin dato se encuentran con la opción «no informado»', () => {
+  const sin = applyFilters(journals, { filters: f({ cuartil: [NONE] }) });
+  assert.ok(sin.length > 0 && sin.every((j) => !j.cuartil));
+});
+
+test('las opciones de cada faceta tienen conteos coherentes', () => {
+  const opts = buildFacetOptions(journals);
+  const q1 = opts.cuartil.find((o) => o.value === 'Q1');
+  assert.equal(q1.count, journals.filter((j) => j.cuartil === 'Q1').length);
+  assert.equal(opts.cuartil[0].value, 'Q1'); // los cuartiles se ordenan Q1→Q4
+});
+
+test('ordenamientos: nombre, cuartil (Q1 primero) y sin dato al final', () => {
+  const byQ = sortJournals(journals, 'cuartil');
+  assert.equal(byQ[0].cuartil, 'Q1');
+  assert.equal(byQ.at(-1).cuartil, '');
+  const byCountry = sortJournals(journals, 'pais');
+  assert.equal(byCountry.at(-1).paises.length === 0, true);
+});
+
+test('safeHref solo acepta http/https', () => {
+  assert.equal(safeHref('javascript:alert(1)'), '');
+  assert.equal(safeHref('ftp://x.org'), '');
+  assert.equal(safeHref('not a url'), '');
+  assert.match(safeHref('https://example.org/a'), /^https:\/\/example\.org/);
+});
+
+test('prepareJournals rechaza estructuras inválidas', () => {
+  assert.throws(() => prepareJournals({}), /estructura/);
+  assert.throws(() => prepareJournals({ revistas: [{ titulo: '' }] }), /título/);
+});
+````
+
+
+## Ejecución
+
+```bash
+npm install
+pip install -r scripts/requirements.txt
+npm run data   # genera public/data/revistas.json desde data-source/*.xlsx
+npm run dev
+```
