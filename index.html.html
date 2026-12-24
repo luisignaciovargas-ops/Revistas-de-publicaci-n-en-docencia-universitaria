@@ -1,0 +1,3796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repositorio de Revistas - Investigación en docencia - SoTL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --orchid: #BA55D3;
+            --orchid-light: #DDA0DD;
+            --orchid-dark: #8B008B;
+            --orchid-pale: #F3E5F5;
+            --white: #ffffff;
+            --gray-50: #FAFAFA;
+            --gray-100: #F5F5F5;
+            --gray-200: #EEEEEE;
+            --gray-300: #E0E0E0;
+            --gray-400: #BDBDBD;
+            --gray-500: #9E9E9E;
+            --gray-600: #757575;
+            --gray-700: #616161;
+            --gray-800: #424242;
+            --gray-900: #212121;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #FAFAFA 0%, #F3E5F5 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--orchid) 0%, var(--orchid-dark) 100%);
+            padding: 2rem 0;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 60%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--white);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.85);
+            font-weight: 300;
+        }
+
+        .author-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 50px;
+            padding: 0.5rem 1.25rem;
+            margin-top: 1rem;
+            color: var(--white);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .author-badge i {
+            font-size: 0.85rem;
+        }
+
+        /* STATS BAR */
+        .stats-bar {
+            max-width: 1400px;
+            margin: -2rem auto 0;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 4px solid var(--orchid);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--orchid);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            margin-top: 0.5rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* MAIN CONTAINER */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+        }
+
+        /* SIDEBAR FILTERS */
+        .sidebar {
+            position: sticky;
+            top: 1rem;
+            height: fit-content;
+        }
+
+        .filter-panel {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-title i {
+            color: var(--orchid);
+            font-size: 1.1rem;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--gray-700);
+            background: var(--white);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23BA55D3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--orchid);
+            box-shadow: 0 0 0 3px rgba(186, 85, 211, 0.15);
+        }
+
+        .filter-select:hover {
+            border-color: var(--orchid-light);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.4rem 0.75rem;
+            background: var(--orchid-pale);
+            color: var(--orchid-dark);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .filter-tag:hover {
+            background: var(--orchid);
+            color: var(--white);
+            transform: scale(1.05);
+        }
+
+        .filter-tag.active {
+            background: var(--orchid);
+            color: var(--white);
+            box-shadow: 0 2px 8px rgba(186, 85, 211, 0.4);
+        }
+
+        .filter-tag .remove {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .clear-filters {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, var(--orchid) 0%, var(--orchid-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .clear-filters:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(186, 85, 211, 0.4);
+        }
+
+        /* CONTENT AREA */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .search-bar {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-bar i {
+            color: var(--orchid);
+            font-size: 1.2rem;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--gray-700);
+            background: transparent;
+        }
+
+        .search-input:focus {
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        .results-count {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        /* JOURNAL CARDS */
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .journal-card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            border: 1px solid var(--gray-100);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .journal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--orchid-light);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--orchid) 0%, #9B30FF 100%);
+            padding: 1.25rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .journal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1.3;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .journal-area {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-body {
+            padding: 1.25rem 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .info-icon {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 8px;
+            background: var(--orchid-pale);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--orchid);
+            font-size: 0.85rem;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.15rem;
+        }
+
+        .info-value {
+            font-size: 0.85rem;
+            color: var(--gray-700);
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .info-value a {
+            color: var(--orchid);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: all 0.2s ease;
+        }
+
+        .info-value a:hover {
+            color: var(--orchid-dark);
+            gap: 0.5rem;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-quartile {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .badge-quartile.q1 { background: #E8F5E9; color: #1B5E20; }
+        .badge-quartile.q2 { background: #FFF3E0; color: #E65100; }
+        .badge-quartile.q3 { background: #FFF8E1; color: #F57F17; }
+        .badge-quartile.q4 { background: #FFEBEE; color: #C62828; }
+        .badge-quartile.no-quartile { background: #F5F5F5; color: #757575; }
+
+        .badge-access {
+            background: var(--orchid-pale);
+            color: var(--orchid-dark);
+        }
+
+        .badge-access.open {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .badge-access.hybrid {
+            background: #F3E5F5;
+            color: var(--orchid-dark);
+        }
+
+        .badge-access.subscription {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        .badge-apc {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .badge-apc.paid {
+            background: #FFEBEE;
+            color: #C62828;
+        }
+
+        .card-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            background: linear-gradient(135deg, var(--orchid) 0%, var(--orchid-dark) 100%);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(186, 85, 211, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(186, 85, 211, 0.5);
+            gap: 0.75rem;
+        }
+
+        .issn-text {
+            font-size: 0.75rem;
+            color: var(--gray-400);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* NO RESULTS */
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            color: var(--orchid-light);
+            margin-bottom: 1rem;
+        }
+
+        .no-results h3 {
+            font-size: 1.25rem;
+            color: var(--gray-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .no-results p {
+            color: var(--gray-500);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static;
+            }
+            .journal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header-title {
+                font-size: 1.75rem;
+            }
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--orchid-light);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--orchid);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .journal-card {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .journal-card:nth-child(1) { animation-delay: 0.05s; }
+        .journal-card:nth-child(2) { animation-delay: 0.1s; }
+        .journal-card:nth-child(3) { animation-delay: 0.15s; }
+        .journal-card:nth-child(4) { animation-delay: 0.2s; }
+        .journal-card:nth-child(5) { animation-delay: 0.25s; }
+        .journal-card:nth-child(6) { animation-delay: 0.3s; }
+
+        /* LOADING */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--orchid-pale);
+            border-top-color: var(--orchid);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="color: var(--orchid); font-weight: 600;">Cargando revistas...</p>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">📚 Repositorio de Revistas</h1>
+            <p class="header-subtitle">Investigación en Docencia Universitaria - SoTL (Scholarship of Teaching and Learning)</p>
+            <div class="author-badge">
+                <i class="fas fa-user-edit"></i>
+                <span>Autor: Luis Vargas Fernández</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Revistas Totales</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statQ1">0</div>
+            <div class="stat-label">Q1 - Top Tier</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statOpen">0</div>
+            <div class="stat-label">Acceso Abierto</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statFree">0</div>
+            <div class="stat-label">Sin Costo APC</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statCountries">0</div>
+            <div class="stat-label">Países</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+        <!-- SIDEBAR FILTERS -->
+        <aside class="sidebar">
+            <div class="filter-panel">
+                <div class="filter-title">
+                    <i class="fas fa-filter"></i>
+                    Filtros de Búsqueda
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Área de Estudio</label>
+                    <select class="filter-select" id="filterArea" onchange="applyFilters()">
+                        <option value="">Todas las áreas</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">País</label>
+                    <select class="filter-select" id="filterPais" onchange="applyFilters()">
+                        <option value="">Todos los países</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Cuartil / Impacto</label>
+                    <select class="filter-select" id="filterCuartil" onchange="applyFilters()">
+                        <option value="">Todos los cuartiles</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Indexación</label>
+                    <select class="filter-select" id="filterIndexacion" onchange="applyFilters()">
+                        <option value="">Todas las indexaciones</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Tipo de Acceso</label>
+                    <select class="filter-select" id="filterAcceso" onchange="applyFilters()">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Costo de Publicación</label>
+                    <select class="filter-select" id="filterCosto" onchange="applyFilters()">
+                        <option value="">Todos los costos</option>
+                        <option value="gratis">Gratuita (APC: $0)</option>
+                        <option value="pago">Con costo APC</option>
+                    </select>
+                </div>
+
+                <button class="clear-filters" onclick="clearAllFilters()">
+                    <i class="fas fa-eraser"></i>
+                    Limpiar Filtros
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENT AREA -->
+        <main class="content-area">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar por título de revista, área, país, ISSN..." oninput="applyFilters()">
+                <span class="results-count" id="resultsCount">Cargando...</span>
+            </div>
+
+            <div class="journal-grid" id="journalGrid">
+                <!-- Cards will be inserted here by JS -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+
+        // DATOS DE REVISTAS
+        const journals = [
+  {
+    "id": 0,
+    "titulo": "Higher Education",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos empíricos y teóricos; hasta 9 000 palabras; revisión por pares doble ciego; envío en línea; en inglés; publicación semestral (bimestral).",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.springer.com/journal/10734/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "0018-1560 (impreso) / 1573-174X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC opcional (acceso abierto: ~2 990 EUR)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – publica investigaciones sobre prácticas de enseñanza y aprendizaje en educación superior.",
+    "observaciones": "Una de las revistas más citadas del área. Factor de impacto alto (JIF > 4).",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 1,
+    "titulo": "Studies in Higher Education",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos teóricos y empíricos; hasta 8 000 palabras; revisión por pares; envío vía ScholarOne; en inglés; 12 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cshe20",
+    "editorial": "Taylor & Francis / Society for Research into Higher Education (SRHE)",
+    "issn": "0307-5079 (impreso) / 1470-174X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (acceso abierto opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – incluye SoTL como área de interés explícita.",
+    "observaciones": "Publica monográficos temáticos. Muy reconocida internacionalmente.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 2,
+    "titulo": "Teaching and Learning Inquiry",
+    "area": "SoTL",
+    "caracteristicas": "Artículos de investigación, ensayos, reflexiones; 5 000-8 000 palabras; revisión por pares; envío en inglés o francés; acceso abierto; 2 números/año.",
+    "pais": "Canadá",
+    "indexacion": "ERIC, Scopus, DOAJ",
+    "link": "https://tlijournal.com/tli/index.php/TLI/about/submissions",
+    "editorial": "International Society for the Scholarship of Teaching and Learning (ISSOTL)",
+    "issn": "2167-4787 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés, Francés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – revista oficial de ISSOTL; núcleo del movimiento SoTL.",
+    "observaciones": "Publica el trabajo más emblemático del campo SoTL a nivel mundial.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 3,
+    "titulo": "International Journal for Academic Development (IJAD)",
+    "area": "Desarrollo Docente",
+    "caracteristicas": "Artículos empíricos y teóricos sobre desarrollo académico; hasta 7 000 palabras; revisión por pares doble ciego; envío en línea; en inglés; 4 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=rija20",
+    "editorial": "Taylor & Francis / International Consortium for Educational Development (ICED)",
+    "issn": "1360-144X (impreso) / 1470-1324 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – foco en desarrollo profesional de docentes universitarios.",
+    "observaciones": "Vinculada a ICED; referente en desarrollo académico profesional.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 4,
+    "titulo": "Assessment & Evaluation in Higher Education",
+    "area": "Evaluación del Aprendizaje",
+    "caracteristicas": "Artículos sobre evaluación y retroalimentación; hasta 8 000 palabras; revisión por pares; envío vía ScholarOne; en inglés; 8 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=caeh20",
+    "editorial": "Taylor & Francis",
+    "issn": "0260-2938 (impreso) / 1469-297X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigaciones sobre prácticas evaluativas en aula universitaria.",
+    "observaciones": "JIF > 4. Referente mundial en evaluación formativa y sumativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 5,
+    "titulo": "The Internet and Higher Education",
+    "area": "Tecnología Educativa",
+    "caracteristicas": "Artículos sobre tecnología y aprendizaje en línea; hasta 8 000 palabras; revisión por pares; envío en línea; en inglés; publicación continua.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/ihe/",
+    "editorial": "Elsevier",
+    "issn": "1096-7516 (impreso) / 1873-5525 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional); sin APC si suscripción institucional",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – explora SoTL en entornos digitales y e-learning.",
+    "observaciones": "Altamente citada; cubre aprendizaje híbrido, MOOCs, LMS.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 6,
+    "titulo": "Journal of University Teaching & Learning Practice (JUTLP)",
+    "area": "SoTL / Práctica Docente",
+    "caracteristicas": "Artículos de investigación sobre enseñanza en educación superior; 5 000-8 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, ERIC, DOAJ",
+    "link": "https://ro.uow.edu.au/jutlp/",
+    "editorial": "University of Wollongong",
+    "issn": "1449-9789 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – dedicada a SoTL y práctica pedagógica universitaria.",
+    "observaciones": "Disponible en repositorio abierto de la U. de Wollongong.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 7,
+    "titulo": "Active Learning in Higher Education",
+    "area": "Innovación Educativa",
+    "caracteristicas": "Artículos sobre metodologías activas; hasta 7 000 palabras; revisión por pares doble ciego; en inglés; 3 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://journals.sagepub.com/author-instructions/ALH",
+    "editorial": "SAGE / Institute for Learning and Teaching in Higher Education",
+    "issn": "1469-7874 (impreso) / 1741-2625 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – foco en aprendizaje activo y participación estudiantil.",
+    "observaciones": "Reconocida por publicar estudios sobre aprendizaje basado en problemas y flipped classroom.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 8,
+    "titulo": "Innovations in Education and Teaching International (IETI)",
+    "area": "Innovación Educativa",
+    "caracteristicas": "Artículos sobre innovación pedagógica; hasta 6 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=riie20",
+    "editorial": "Taylor & Francis / Staff and Educational Development Association (SEDA)",
+    "issn": "1470-3297 (impreso) / 1470-3300 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – publica investigaciones SoTL sobre innovación educativa.",
+    "observaciones": "Vinculada a SEDA; muy relevante para docentes universitarios.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 9,
+    "titulo": "International Journal of Teaching and Learning in Higher Education (IJTLHE)",
+    "area": "SoTL / Práctica Docente",
+    "caracteristicas": "Artículos empíricos y teóricos; extensión flexible; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, DOAJ",
+    "link": "https://www.ijtlhe.org/submit.html",
+    "editorial": "International Association of Teaching Scholars (IATS)",
+    "issn": "1812-9129 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – enfocada exclusivamente en enseñanza y aprendizaje universitario.",
+    "observaciones": "Excelente opción sin costo de publicación para investigadores SoTL.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 10,
+    "titulo": "Journal of Higher Education",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos sobre política, práctica e investigación en educación superior; hasta 10 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=ujhe20",
+    "editorial": "Taylor & Francis / Ohio State University Press",
+    "issn": "0022-1546 (impreso) / 1538-4640 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – incluye investigaciones sobre prácticas pedagógicas universitarias.",
+    "observaciones": "Una de las revistas más antiguas y prestigiosas del campo en EE. UU.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 11,
+    "titulo": "Higher Education Research & Development",
+    "area": "Educación Superior / Desarrollo Docente",
+    "caracteristicas": "Artículos sobre investigación en educación superior; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cher20",
+    "editorial": "Taylor & Francis / HERDSA",
+    "issn": "0729-4360 (impreso) / 1469-8366 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – enfoque fuerte en SoTL y desarrollo académico.",
+    "observaciones": "Muy influyente en la región Asia-Pacífico.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 12,
+    "titulo": "Teaching in Higher Education",
+    "area": "Práctica Docente / SoTL",
+    "caracteristicas": "Artículos sobre pedagogía crítica y práctica universitaria; hasta 7 000 palabras; revisión por pares; en inglés; 8 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cthe20",
+    "editorial": "Taylor & Francis",
+    "issn": "1356-2517 (impreso) / 1470-1294 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – foco en reflexión crítica sobre enseñanza universitaria.",
+    "observaciones": "Perspectiva crítica y reflexiva; ideal para ensayos pedagógicos.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 13,
+    "titulo": "Journal of Scholarship of Teaching and Learning (JoSoTL)",
+    "area": "SoTL",
+    "caracteristicas": "Artículos de investigación SoTL; 5 000-8 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, Scopus, DOAJ",
+    "link": "https://scholarworks.iu.edu/journals/index.php/josotl/about/submissions",
+    "editorial": "Indiana University",
+    "issn": "1527-9316 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – dedicada íntegramente al SoTL.",
+    "observaciones": "Una de las revistas pioneras del movimiento SoTL; acceso gratuito.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 14,
+    "titulo": "International Journal of Educational Technology in Higher Education",
+    "area": "Tecnología Educativa",
+    "caracteristicas": "Artículos sobre tecnología en educación superior; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), DOAJ",
+    "link": "https://educationaltechnologyjournal.springeropen.com/submission-guidelines",
+    "editorial": "Springer / Universitat Oberta de Catalunya (UOC)",
+    "issn": "2365-9440 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~1 290 EUR",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – incluye SoTL en contextos tecnológicos.",
+    "observaciones": "Completamente en abierto; muy relevante para enseñanza digital.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 15,
+    "titulo": "European Journal of Education",
+    "area": "Educación Superior / Política Educativa",
+    "caracteristicas": "Artículos sobre política y práctica educativa en Europa; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Reino Unido / Europa",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/14653435/homepage/forauthors.html",
+    "editorial": "Wiley / European Institute of Education and Social Policy",
+    "issn": "0141-8211 (impreso) / 1465-3435 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – incluye estudios sobre enseñanza y aprendizaje en educación superior europea.",
+    "observaciones": "Fuerte cobertura de políticas educativas en el Espacio Europeo de Educación Superior.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 16,
+    "titulo": "British Journal of Educational Technology",
+    "area": "Tecnología Educativa",
+    "caracteristicas": "Artículos sobre tecnología y aprendizaje; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://bera-journals.onlinelibrary.wiley.com/journal/14678535",
+    "editorial": "Wiley / British Educational Research Association (BERA)",
+    "issn": "0007-1013 (impreso) / 1467-8535 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – integra tecnología y prácticas pedagógicas.",
+    "observaciones": "Amplia cobertura de e-learning, inteligencia artificial y educación.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 17,
+    "titulo": "Computers & Education",
+    "area": "Tecnología Educativa",
+    "caracteristicas": "Artículos empíricos y teóricos sobre tecnología en educación; hasta 12 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/caedu/",
+    "editorial": "Elsevier",
+    "issn": "0360-1315 (impreso) / 1873-782X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – tecnología aplicada a prácticas docentes universitarias.",
+    "observaciones": "Una de las revistas con mayor factor de impacto en tecnología educativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 18,
+    "titulo": "Journal of Educational Psychology",
+    "area": "Psicología Educativa",
+    "caracteristicas": "Artículos empíricos sobre psicología del aprendizaje; hasta 10 000 palabras; revisión por pares; en inglés; 8 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.apa.org/pubs/journals/edu/",
+    "editorial": "APA (American Psychological Association)",
+    "issn": "0022-0663 (impreso) / 1939-2176 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 700 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – bases psicológicas del aprendizaje universitario.",
+    "observaciones": "Referente en estudios de motivación, autorregulación y aprendizaje.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 19,
+    "titulo": "Learning and Instruction",
+    "area": "Ciencias del Aprendizaje",
+    "caracteristicas": "Artículos empíricos sobre procesos de aprendizaje; hasta 10 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/landi/",
+    "editorial": "Elsevier / European Association for Research on Learning and Instruction (EARLI)",
+    "issn": "0959-4752 (impreso) / 1873-3263 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – ciencias del aprendizaje con implicaciones para la enseñanza universitaria.",
+    "observaciones": "Publicación oficial de EARLI; muy citada en investigación educativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 20,
+    "titulo": "Instructional Science",
+    "area": "Diseño Instruccional / Aprendizaje",
+    "caracteristicas": "Artículos sobre diseño instruccional y teorías del aprendizaje; hasta 10 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.springer.com/journal/11251/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "0020-4277 (impreso) / 1573-1952 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – diseño de experiencias de aprendizaje en educación superior.",
+    "observaciones": "Enfocada en teorías de aprendizaje con aplicación práctica.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 21,
+    "titulo": "Journal of Engineering Education",
+    "area": "Ingeniería / Educación Superior",
+    "caracteristicas": "Artículos sobre educación en ingeniería; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/21689830/homepage/forauthors.html",
+    "editorial": "Wiley / American Society for Engineering Education (ASEE)",
+    "issn": "1069-4730 (impreso) / 2168-9830 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "Gratuita para miembros ASEE; APC para no miembros",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en contextos de ingeniería.",
+    "observaciones": "Referente en investigación sobre enseñanza de la ingeniería.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 22,
+    "titulo": "Medical Education",
+    "area": "Ciencias de la Salud / Educación Médica",
+    "caracteristicas": "Artículos sobre educación en ciencias de la salud; hasta 4 000 palabras (originales); revisión por pares; en inglés; 12 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/13652923/homepage/forauthors.html",
+    "editorial": "Wiley / Association for the Study of Medical Education (ASME)",
+    "issn": "0308-0110 (impreso) / 1365-2923 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL aplicado a la educación médica y en salud.",
+    "observaciones": "Una de las más prestigiosas en educación médica; JIF muy alto.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 23,
+    "titulo": "Advances in Health Sciences Education",
+    "area": "Ciencias de la Salud",
+    "caracteristicas": "Artículos sobre enseñanza y aprendizaje en salud; hasta 8 000 palabras; revisión por pares; en inglés; 5 números/año.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.springer.com/journal/10459/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "1382-4996 (impreso) / 1573-1677 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación sobre enseñanza en ciencias de la salud.",
+    "observaciones": "Incluye educación farmacéutica, de enfermería, medicina y otras.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 24,
+    "titulo": "Nurse Education Today",
+    "area": "Ciencias de la Salud / Enfermería",
+    "caracteristicas": "Artículos sobre educación en enfermería; hasta 5 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/nedt/",
+    "editorial": "Elsevier",
+    "issn": "0260-6917 (impreso) / 1532-2793 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 570 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en educación de enfermería.",
+    "observaciones": "Amplia cobertura de simulación, práctica clínica y aprendizaje basado en casos.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 25,
+    "titulo": "Journal of Legal Education",
+    "area": "Ciencias Jurídicas / Educación Superior",
+    "caracteristicas": "Artículos sobre enseñanza del derecho; extensión variable; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, HeinOnline",
+    "link": "https://jle.aals.org/home/submissions",
+    "editorial": "Association of American Law Schools (AALS)",
+    "issn": "0022-2208 (impreso) / 2329-7484 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita",
+    "acceso": "Acceso abierto (parcial)",
+    "enfoque": "Sí – SoTL en educación jurídica.",
+    "observaciones": "Referente en investigación sobre métodos de enseñanza en derecho.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 26,
+    "titulo": "Journal of Business Education",
+    "area": "Ciencias Empresariales / Educación",
+    "caracteristicas": "Artículos sobre educación en negocios y administración; hasta 7 000 palabras; revisión por pares; en inglés; 10 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=vjbe20",
+    "editorial": "Taylor & Francis",
+    "issn": "0883-2323 (impreso) / 2164-7070 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – innovación pedagógica en formación empresarial.",
+    "observaciones": "Cubre ética, liderazgo y nuevas metodologías en educación de negocios.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 27,
+    "titulo": "College Teaching",
+    "area": "Práctica Docente Universitaria",
+    "caracteristicas": "Artículos cortos y prácticos sobre enseñanza universitaria; 2 000-5 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, Scopus",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=vcol20",
+    "editorial": "Taylor & Francis / Heldref Publications",
+    "issn": "8756-7555 (impreso) / 1930-1383 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – artículos prácticos sobre estrategias docentes universitarias.",
+    "observaciones": "Ideal para docentes-investigadores que inician en SoTL.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 28,
+    "titulo": "Journal on Excellence in College Teaching",
+    "area": "Práctica Docente Universitaria",
+    "caracteristicas": "Artículos sobre excelencia en enseñanza universitaria; 3 000-7 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, DOAJ",
+    "link": "https://celt.miamioh.edu/ject/submit.php",
+    "editorial": "Miami University",
+    "issn": "1052-4800 (impreso) / 2375-3110 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – excelencia pedagógica y SoTL.",
+    "observaciones": "Acceso completamente gratuito; muy orientada a la práctica docente.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 29,
+    "titulo": "To Improve the Academy",
+    "area": "Desarrollo Docente",
+    "caracteristicas": "Artículos sobre desarrollo académico y mejora de la enseñanza; 5 000-8 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, DOAJ",
+    "link": "https://journals.ku.edu/tia/about/submissions",
+    "editorial": "POD Network / University of Kansas Libraries",
+    "issn": "0547-0980 (impreso) / 2334-4822 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – desarrollo docente universitario y SoTL.",
+    "observaciones": "Publicación oficial de la POD Network (EE. UU.).",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 30,
+    "titulo": "International Journal of Higher Education",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos sobre educación superior; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Canadá",
+    "indexacion": "Scopus, ERIC, DOAJ",
+    "link": "https://www.sciedupress.com/journal/index.php/ijhe/about/submissions",
+    "editorial": "Sciedu Press",
+    "issn": "1927-6044 (impreso) / 1927-6052 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "APC ~300 CAD",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre procesos de enseñanza y aprendizaje.",
+    "observaciones": "Cobertura amplia de temas de educación superior global.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 31,
+    "titulo": "Journal of Faculty Development",
+    "area": "Desarrollo Docente",
+    "caracteristicas": "Artículos sobre desarrollo facultativo; hasta 6 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC",
+    "link": "https://www.magnapubs.com/journal-of-faculty-development/",
+    "editorial": "Magna Publications",
+    "issn": "1- (impreso)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Suscripción institucional requerida",
+    "acceso": "Suscripción",
+    "enfoque": "Sí – desarrollo docente universitario.",
+    "observaciones": "Orientada a profesionales del desarrollo académico en EE. UU.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 32,
+    "titulo": "Frontiers in Education",
+    "area": "Innovación Educativa",
+    "caracteristicas": "Artículos sobre educación en todos los niveles; hasta 12 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "Suiza",
+    "indexacion": "Scopus, Web of Science (ESCI), DOAJ",
+    "link": "https://www.frontiersin.org/journals/education#editorial-board",
+    "editorial": "Frontiers Media SA",
+    "issn": "2504-284X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~1 900 CHF",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – innovación educativa y prácticas pedagógicas universitarias.",
+    "observaciones": "Proceso de revisión rápido; modelo open access.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 33,
+    "titulo": "Education Sciences",
+    "area": "Educación Superior / Ciencias de la Educación",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "Suiza",
+    "indexacion": "Scopus, Web of Science (ESCI), DOAJ",
+    "link": "https://www.mdpi.com/journal/education/instructions",
+    "editorial": "MDPI",
+    "issn": "2227-7102 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~1 800 CHF",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación empírica sobre prácticas docentes.",
+    "observaciones": "Publicación continua; proceso ágil; APC moderado.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 34,
+    "titulo": "International Journal of Educational Research",
+    "area": "Investigación Educativa",
+    "caracteristicas": "Artículos sobre investigación educativa internacional; hasta 10 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/ijer/",
+    "editorial": "Elsevier",
+    "issn": "0883-0355 (impreso) / 1873-538X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 570 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación sobre prácticas educativas universitarias.",
+    "observaciones": "Cubre amplio rango de metodologías de investigación educativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 35,
+    "titulo": "Prospects: Quarterly Review of Comparative Education",
+    "area": "Educación Comparada",
+    "caracteristicas": "Artículos sobre educación comparada e internacional; hasta 8 000 palabras; revisión por pares; en inglés, francés y español; 4 números/año.",
+    "pais": "Países Bajos / UNESCO",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.springer.com/journal/11125/submission-guidelines",
+    "editorial": "Springer / UNESCO-IBE",
+    "issn": "0033-1538 (impreso) / 1996-1790 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés, Francés, Español",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – incluye investigaciones sobre enseñanza universitaria en perspectiva comparada.",
+    "observaciones": "Revista de la UNESCO; acepta artículos en español.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 36,
+    "titulo": "Interchange: A Quarterly Review of Education",
+    "area": "Educación Superior / Filosofía de la Educación",
+    "caracteristicas": "Artículos teóricos y filosóficos sobre educación; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.springer.com/journal/10780/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "0826-4805 (impreso) / 1573-1790 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "APC ~2 190 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – reflexiones teóricas sobre pedagogía universitaria.",
+    "observaciones": "Perspectiva filosófica y crítica sobre la educación.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 37,
+    "titulo": "Journal of Transformative Education",
+    "area": "Educación Transformadora",
+    "caracteristicas": "Artículos sobre aprendizaje transformador; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://journals.sagepub.com/author-instructions/JTD",
+    "editorial": "SAGE",
+    "issn": "1541-3446 (impreso) / 1552-9185 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – aprendizaje transformador en educación superior.",
+    "observaciones": "Basada en la teoría de Mezirow; muy citada en SoTL crítico.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 38,
+    "titulo": "Reflective Practice",
+    "area": "Práctica Reflexiva Docente",
+    "caracteristicas": "Artículos sobre práctica reflexiva en educación; hasta 7 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=crep20",
+    "editorial": "Taylor & Francis",
+    "issn": "1462-3943 (impreso) / 1470-1103 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – práctica reflexiva como núcleo del SoTL.",
+    "observaciones": "Muy relevante para docentes que investigan su propia práctica.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 39,
+    "titulo": "Mentoring & Tutoring: Partnership in Learning",
+    "area": "Tutoría / Desarrollo Docente",
+    "caracteristicas": "Artículos sobre mentoría y tutoría en educación; hasta 7 000 palabras; revisión por pares; en inglés; 5 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cmet20",
+    "editorial": "Taylor & Francis",
+    "issn": "1361-1267 (impreso) / 1469-9745 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – mentoría docente y desarrollo profesional universitario.",
+    "observaciones": "Cubre mentoría entre pares, formación de tutores y aprendizaje colaborativo.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 40,
+    "titulo": "International Journal of Lifelong Education",
+    "area": "Educación a lo Largo de la Vida",
+    "caracteristicas": "Artículos sobre educación continua; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=tled20",
+    "editorial": "Taylor & Francis",
+    "issn": "0260-1370 (impreso) / 1464-519X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – aprendizaje a lo largo de la vida y educación adulta universitaria.",
+    "observaciones": "Incluye estudios sobre aprendizajes en contextos universitarios no tradicionales.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 41,
+    "titulo": "New Directions for Teaching and Learning",
+    "area": "Práctica Docente / SoTL",
+    "caracteristicas": "Monográficos temáticos sobre enseñanza universitaria; extensión variable; revisión editorial; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, Scopus",
+    "link": "https://onlinelibrary.wiley.com/page/journal/15360768/homepage/forauthors.html",
+    "editorial": "Wiley / Jossey-Bass",
+    "issn": "0271-0633 (impreso) / 1536-0768 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "APC disponible",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – orientada exclusivamente a SoTL y prácticas docentes.",
+    "observaciones": "Formato monográfico; útil para profundizar en temas específicos de enseñanza.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 42,
+    "titulo": "Pedagogy, Culture & Society",
+    "area": "Pedagogía Crítica",
+    "caracteristicas": "Artículos sobre pedagogía y teoría cultural; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=rpcs20",
+    "editorial": "Taylor & Francis",
+    "issn": "1468-1366 (impreso) / 1469-3734 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – pedagogía crítica y cultural en educación superior.",
+    "observaciones": "Perspectiva sociocultural de los procesos de enseñanza-aprendizaje.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 43,
+    "titulo": "International Journal of Qualitative Studies in Education",
+    "area": "Investigación Cualitativa",
+    "caracteristicas": "Artículos de investigación cualitativa en educación; hasta 9 000 palabras; revisión por pares; en inglés; 10 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=tqse20",
+    "editorial": "Taylor & Francis",
+    "issn": "0951-8398 (impreso) / 1366-5898 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – métodos cualitativos en investigación de la práctica docente.",
+    "observaciones": "Muy relevante para SoTL con enfoques narrativos y etnográficos.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 44,
+    "titulo": "British Educational Research Journal",
+    "area": "Investigación Educativa",
+    "caracteristicas": "Artículos sobre investigación educativa en todos los niveles; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://bera-journals.onlinelibrary.wiley.com/journal/14693518",
+    "editorial": "Wiley / British Educational Research Association (BERA)",
+    "issn": "0141-1926 (impreso) / 1469-3518 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – incluye investigaciones sobre prácticas universitarias.",
+    "observaciones": "Revista oficial de BERA; altamente citada.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 45,
+    "titulo": "Curriculum Inquiry",
+    "area": "Currículo / Práctica Docente",
+    "caracteristicas": "Artículos sobre teoría curricular y práctica educativa; hasta 10 000 palabras; revisión por pares; en inglés; 5 números/año.",
+    "pais": "Canadá",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/1467873x/homepage/forauthors.html",
+    "editorial": "Wiley / Ontario Institute for Studies in Education (OISE)",
+    "issn": "0362-6784 (impreso) / 1467-873X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – diseño curricular y pedagogía universitaria.",
+    "observaciones": "Perspectiva crítica y filosófica sobre el currículo.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 46,
+    "titulo": "Asia-Pacific Journal of Teacher Education",
+    "area": "Formación Docente / Asia-Pacífico",
+    "caracteristicas": "Artículos sobre formación docente en Asia-Pacífico; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=capj20",
+    "editorial": "Taylor & Francis / Australian Teacher Education Association",
+    "issn": "1359-866X (impreso) / 1469-2945 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – formación docente universitaria en región Asia-Pacífico.",
+    "observaciones": "Perspectiva regional; incluye estudios comparativos internacionales.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 47,
+    "titulo": "Journal of Further and Higher Education",
+    "area": "Educación Superior / Formación Profesional",
+    "caracteristicas": "Artículos sobre educación superior y formación profesional; hasta 7 000 palabras; revisión por pares; en inglés; 10 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cjfh20",
+    "editorial": "Taylor & Francis",
+    "issn": "0309-877X (impreso) / 1469-9486 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – práctica docente en educación superior y FP.",
+    "observaciones": "Cubre transiciones educativas, inclusión y equidad.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 48,
+    "titulo": "Quality in Higher Education",
+    "area": "Calidad Educativa / Educación Superior",
+    "caracteristicas": "Artículos sobre calidad y acreditación; hasta 8 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cqhe20",
+    "editorial": "Taylor & Francis",
+    "issn": "1353-8322 (impreso) / 1470-1081 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – evaluación de calidad de la enseñanza universitaria.",
+    "observaciones": "Incluye estudios sobre acreditación, evaluación institucional y rankig.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 49,
+    "titulo": "Research in Higher Education",
+    "area": "Educación Superior / Investigación",
+    "caracteristicas": "Artículos empíricos sobre educación superior; hasta 10 000 palabras; revisión por pares; en inglés; 8 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.springer.com/journal/11162/submission-guidelines",
+    "editorial": "Springer / Association for Institutional Research (AIR)",
+    "issn": "0361-0365 (impreso) / 1573-188X (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación empírica sobre prácticas universitarias.",
+    "observaciones": "Fuerte énfasis en metodología cuantitativa y estudios de estudiantes.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 50,
+    "titulo": "Journal of College Student Development",
+    "area": "Desarrollo Estudiantil",
+    "caracteristicas": "Artículos sobre desarrollo de estudiantes universitarios; hasta 8 000 palabras; revisión por pares; en inglés; 8 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.press.jhu.edu/journals/journal-college-student-development",
+    "editorial": "Johns Hopkins University Press / American College Personnel Association (ACPA)",
+    "issn": "0897-5264 (impreso) / 1543-3382 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~500 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – experiencias estudiantiles y entornos de aprendizaje universitario.",
+    "observaciones": "Referente en bienestar estudiantil, identidad y aprendizaje.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 51,
+    "titulo": "Educational Research Review",
+    "area": "Revisiones Sistemáticas / Educación",
+    "caracteristicas": "Revisiones sistemáticas y meta-análisis; hasta 15 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/errevi/",
+    "editorial": "Elsevier",
+    "issn": "1747-938X (impreso) / 1878-0385 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – revisiones de evidencia sobre enseñanza y aprendizaje.",
+    "observaciones": "Ideal para publicar revisiones sistemáticas y metaanálisis educativos.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 52,
+    "titulo": "Scholarship of Teaching and Learning in Psychology",
+    "area": "SoTL / Psicología",
+    "caracteristicas": "Artículos SoTL en psicología; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, APA PsycINFO",
+    "link": "https://www.apa.org/pubs/journals/stl/",
+    "editorial": "APA (American Psychological Association)",
+    "issn": "2372-9899 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 700 USD",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL específico para disciplina de psicología.",
+    "observaciones": "Única revista APA dedicada exclusivamente al SoTL.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 53,
+    "titulo": "Psychology Learning & Teaching",
+    "area": "Psicología / Educación",
+    "caracteristicas": "Artículos sobre enseñanza de la psicología; hasta 7 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://journals.sagepub.com/author-instructions/PLT",
+    "editorial": "SAGE / British Psychological Society",
+    "issn": "1475-7257 (impreso) / 2044-8279 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en la enseñanza de la psicología.",
+    "observaciones": "Publicación de la Sociedad Británica de Psicología.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 54,
+    "titulo": "Accounting Education",
+    "area": "Ciencias Empresariales / Educación Contable",
+    "caracteristicas": "Artículos sobre educación contable; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=raed20",
+    "editorial": "Taylor & Francis",
+    "issn": "0963-9284 (impreso) / 1468-4218 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en educación contable universitaria.",
+    "observaciones": "Referente en innovación pedagógica en contabilidad y finanzas.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 55,
+    "titulo": "Journal of Geography in Higher Education",
+    "area": "Ciencias Sociales / Geografía",
+    "caracteristicas": "Artículos sobre enseñanza de la geografía en universidad; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cjgh20",
+    "editorial": "Taylor & Francis",
+    "issn": "0309-8265 (impreso) / 1466-1845 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en geografía y ciencias afines.",
+    "observaciones": "Cubre aprendizaje experimental, salidas de campo y GIS en educación.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 56,
+    "titulo": "Journal of Chemical Education",
+    "area": "Ciencias / Química",
+    "caracteristicas": "Artículos sobre enseñanza de la química; hasta 6 000 palabras; revisión por pares; en inglés; 12 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SCIE)",
+    "link": "https://pubs.acs.org/journal/jceda8",
+    "editorial": "ACS (American Chemical Society)",
+    "issn": "0021-9584 (impreso) / 1938-1328 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~1 500 USD (acceso abierto opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en educación química universitaria.",
+    "observaciones": "Referente mundial en educación química; incluye laboratorio, simulación y STEAM.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 57,
+    "titulo": "Journal of Microbiology & Biology Education",
+    "area": "Ciencias / Biología",
+    "caracteristicas": "Artículos sobre educación en biología y microbiología; hasta 5 000 palabras; acceso abierto; revisión por pares; en inglés; 3 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "PubMed, Scopus",
+    "link": "https://journals.asm.org/journal/jmbe/authors",
+    "editorial": "American Society for Microbiology (ASM)",
+    "issn": "1935-7885 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en ciencias biológicas universitarias.",
+    "observaciones": "Acceso gratuito; incluye estudios de caso y experiencias de aula.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 58,
+    "titulo": "CBE—Life Sciences Education",
+    "area": "Ciencias / Biología",
+    "caracteristicas": "Artículos sobre educación en ciencias de la vida; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SCIE), PubMed",
+    "link": "https://www.lifescied.org/",
+    "editorial": "American Society for Cell Biology (ASCB)",
+    "issn": "1931-7913 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 250 USD",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL robusto en ciencias biológicas universitarias.",
+    "observaciones": "Muy citada; incluye estudios de aprendizaje activo en STEM.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 59,
+    "titulo": "Journal of STEM Education: Innovations and Research",
+    "area": "STEM / Educación Superior",
+    "caracteristicas": "Artículos sobre educación STEM; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, DOAJ",
+    "link": "https://www.jstem.org/jstem/index.php/JSTEM/about/submissions",
+    "editorial": "Institute for STEM Education and Research",
+    "issn": "1557-5284 (electrónico)",
+    "cuartil": "Sin cuartil JIF",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – innovación pedagógica en STEM universitario.",
+    "observaciones": "Acceso completamente libre; útil para publicar experiencias STEM.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 60,
+    "titulo": "Computers in Human Behavior",
+    "area": "Tecnología / Comportamiento Humano",
+    "caracteristicas": "Artículos sobre tecnología y comportamiento; hasta 10 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/chb/",
+    "editorial": "Elsevier",
+    "issn": "0747-5632 (impreso) / 1873-7692 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – impacto de la tecnología en el aprendizaje universitario.",
+    "observaciones": "Alta relevancia para estudios sobre uso de IA, redes sociales y e-learning.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 61,
+    "titulo": "International Journal of STEM Education",
+    "area": "STEM / Educación Superior",
+    "caracteristicas": "Artículos sobre educación STEM; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (ESCI), DOAJ",
+    "link": "https://stemeducationjournal.springeropen.com/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "2196-7822 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~1 590 EUR",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en educación STEM universitaria.",
+    "observaciones": "Completamente en abierto; incluye ingeniería, matemáticas y ciencias.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 62,
+    "titulo": "Journal of the Learning Sciences",
+    "area": "Ciencias del Aprendizaje",
+    "caracteristicas": "Artículos sobre ciencias cognitivas y aprendizaje; hasta 15 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=hlns20",
+    "editorial": "Taylor & Francis",
+    "issn": "1050-8406 (impreso) / 1532-7809 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – ciencias del aprendizaje aplicadas al aula universitaria.",
+    "observaciones": "Perspectiva interdisciplinar: cognitiva, sociocultural y computacional.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 63,
+    "titulo": "Revista de Docencia Universitaria (REDU)",
+    "area": "Docencia Universitaria / SoTL",
+    "caracteristicas": "Artículos sobre docencia universitaria; 5 000-8 000 palabras; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, ERIC, DOAJ, Latindex, Dialnet",
+    "link": "https://polipapers.upv.es/index.php/REDU/about/submissions",
+    "editorial": "Universitat Politècnica de València / Red Estatal de Docencia Universitaria (REDU)",
+    "issn": "1887-4592 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – referente en SoTL en español; publicaciones sobre práctica docente universitaria.",
+    "observaciones": "Revista clave para la comunidad hispanohablante interesada en SoTL.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 64,
+    "titulo": "Formación Universitaria",
+    "area": "Educación Superior / Docencia",
+    "caracteristicas": "Artículos sobre formación en educación superior; hasta 6 000 palabras; acceso abierto; revisión por pares; en español e inglés; 6 números/año.",
+    "pais": "Chile",
+    "indexacion": "Scopus, SciELO, Latindex, DOAJ",
+    "link": "https://www.scielo.cl/revistas/formuniv/iaboutj.htm",
+    "editorial": "Centro de Información Tecnológica (CIT)",
+    "issn": "0718-5006 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre innovación pedagógica universitaria en Latinoamérica.",
+    "observaciones": "Indexada en Scopus; alta visibilidad regional; acepta artículos en español.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 65,
+    "titulo": "Revista Iberoamericana de Educación Superior (RIES)",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos sobre educación superior iberoamericana; hasta 8 000 palabras; acceso abierto; revisión por pares; en español, inglés y portugués; 3 números/año.",
+    "pais": "México",
+    "indexacion": "Scopus, SciELO, Redalyc, DOAJ, Latindex",
+    "link": "https://www.ries.universia.unam.mx/index.php/ries/about/submissions",
+    "editorial": "UNAM / Universia",
+    "issn": "2007-2872 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés, Portugués",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre docencia y aprendizaje en educación superior iberoamericana.",
+    "observaciones": "Muy difundida en toda Iberoamérica; patrocinada por UNAM y Universia.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 66,
+    "titulo": "Perfiles Educativos",
+    "area": "Educación / Investigación",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "México",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://perfileseducativos.unam.mx/iisue_pe/index.php/perfiles/about/submissions",
+    "editorial": "UNAM / Instituto de Investigaciones sobre la Universidad y la Educación (IISUE)",
+    "issn": "0185-2698 (impreso) / 2448-6167 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – incluye SoTL y prácticas docentes universitarias.",
+    "observaciones": "Una de las revistas de investigación educativa más antiguas de México.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 67,
+    "titulo": "Revista Latinoamericana de Estudios Educativos (RLEE)",
+    "area": "Investigación Educativa",
+    "caracteristicas": "Artículos sobre educación en Latinoamérica; hasta 7 000 palabras; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "México",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://rlee.ibero.mx/index.php/rlee/about/submissions",
+    "editorial": "Universidad Iberoamericana",
+    "issn": "0185-1284 (impreso) / 2448-878X (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – análisis crítico de prácticas educativas en educación superior.",
+    "observaciones": "Una de las más antiguas de México; perspectiva sociocrítica.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 68,
+    "titulo": "Revista de Educación Superior (RES)",
+    "area": "Educación Superior",
+    "caracteristicas": "Artículos sobre educación superior en México y Latinoamérica; hasta 8 000 palabras; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "México",
+    "indexacion": "SciELO, Redalyc, Latindex",
+    "link": "http://www.anuies.mx/servicios/p_anuies/publicaciones/revsup/",
+    "editorial": "ANUIES (Asociación Nacional de Universidades e Instituciones de Educación Superior)",
+    "issn": "0185-2760 (impreso) / 2395-9037 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre docencia en educación superior mexicana y latinoamericana.",
+    "observaciones": "Publicación histórica de ANUIES; muy influyente en México.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 69,
+    "titulo": "Calidad en la Educación",
+    "area": "Educación Superior / Calidad",
+    "caracteristicas": "Artículos sobre calidad educativa; hasta 7 000 palabras; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "Chile",
+    "indexacion": "SciELO, Redalyc, Latindex",
+    "link": "https://www.calidadenlaeducacion.cl/index.php/revista/about/submissions",
+    "editorial": "Consejo Nacional de Educación (CNED), Chile",
+    "issn": "0717-4004 (impreso) / 0718-4565 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – evaluación de la calidad de la enseñanza universitaria.",
+    "observaciones": "Perspectiva de políticas públicas en educación superior chilena.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 70,
+    "titulo": "Actualidades Investigativas en Educación",
+    "area": "Investigación Educativa",
+    "caracteristicas": "Artículos sobre investigación educativa en Costa Rica y región; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "Costa Rica",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://revistas.ucr.ac.cr/index.php/aie/about/submissions",
+    "editorial": "Universidad de Costa Rica (UCR)",
+    "issn": "1409-4703 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre práctica docente universitaria.",
+    "observaciones": "Referente centroamericano en investigación educativa universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 71,
+    "titulo": "Innovación Educativa (IPN)",
+    "area": "Innovación Educativa",
+    "caracteristicas": "Artículos sobre innovación en educación; hasta 7 000 palabras; acceso abierto; revisión por pares; en español e inglés; 3 números/año.",
+    "pais": "México",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://www.innovacion.ipn.mx/revista/Paginas/NormasParaAutores.aspx",
+    "editorial": "Instituto Politécnico Nacional (IPN)",
+    "issn": "1665-2673 (impreso) / 2594-0392 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – experiencias de innovación pedagógica en educación superior.",
+    "observaciones": "Publica experiencias de innovación del IPN y de otras instituciones.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 72,
+    "titulo": "Revista Electrónica de Investigación Educativa (REDIE)",
+    "area": "Investigación Educativa",
+    "caracteristicas": "Artículos empíricos y teóricos; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; publicación continua.",
+    "pais": "México",
+    "indexacion": "Scopus, Redalyc, SciELO, Latindex, DOAJ",
+    "link": "https://redie.uabc.mx/redie/about/submissions",
+    "editorial": "Universidad Autónoma de Baja California (UABC)",
+    "issn": "1607-4041 (electrónico)",
+    "cuartil": "Q4",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación empírica sobre prácticas docentes universitarias.",
+    "observaciones": "Indexada en Scopus; muy activa en investigación educativa mexicana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 73,
+    "titulo": "Educación Química",
+    "area": "Ciencias / Educación Química",
+    "caracteristicas": "Artículos sobre enseñanza de la química; hasta 6 000 palabras; acceso abierto; revisión por pares; en español e inglés; 4 números/año.",
+    "pais": "México",
+    "indexacion": "SciELO, Redalyc, Latindex",
+    "link": "https://www.jstage.jst.go.jp/browse/eduquim",
+    "editorial": "UNAM / Facultad de Química",
+    "issn": "0187-893X (impreso) / 1870-8404 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en educación química latinoamericana.",
+    "observaciones": "Referente en educación química en habla hispana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 74,
+    "titulo": "Educación Médica Superior",
+    "area": "Ciencias de la Salud / Cuba",
+    "caracteristicas": "Artículos sobre educación médica; hasta 5 000 palabras; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "Cuba",
+    "indexacion": "SciELO, Latindex",
+    "link": "http://ems.sld.cu/index.php/ems/about/submissions",
+    "editorial": "Escuela Nacional de Salud Pública (ENSAP), Cuba",
+    "issn": "0864-2141 (impreso) / 1561-2902 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – innovación pedagógica en educación médica universitaria.",
+    "observaciones": "Referente en educación médica cubana y latinoamericana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 75,
+    "titulo": "Revista Cubana de Educación Superior",
+    "area": "Educación Superior / Cuba",
+    "caracteristicas": "Artículos sobre educación superior; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "Cuba",
+    "indexacion": "SciELO, Latindex",
+    "link": "https://revistas.uh.cu/rces/about/submissions",
+    "editorial": "Universidad de La Habana",
+    "issn": "0257-4314 (impreso) / 2518-2730 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre docencia universitaria cubana.",
+    "observaciones": "Cubre pedagogía universitaria y política educativa en Cuba.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 76,
+    "titulo": "Educação e Pesquisa",
+    "area": "Educación / Investigación (Brasil)",
+    "caracteristicas": "Artículos sobre educación; hasta 8 000 palabras; acceso abierto; revisión por pares; en portugués y español; publicación continua.",
+    "pais": "Brasil",
+    "indexacion": "Scopus, SciELO, Redalyc, DOAJ",
+    "link": "https://www.revistas.usp.br/ep/about/submissions",
+    "editorial": "Universidade de São Paulo (USP)",
+    "issn": "1517-9702 (impreso) / 1678-4634 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Portugués, Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre docencia y pedagogía universitaria.",
+    "observaciones": "Una de las más reconocidas en educación en Brasil.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 77,
+    "titulo": "Revista Brasileira de Educação",
+    "area": "Educación / Brasil",
+    "caracteristicas": "Artículos sobre educación brasileña; acceso abierto; revisión por pares; en portugués; 4 números/año.",
+    "pais": "Brasil",
+    "indexacion": "Scopus, SciELO, Redalyc",
+    "link": "https://www.scielo.br/journal/rbedu/about/#instructions",
+    "editorial": "ANPEd (Associação Nacional de Pós-Graduação e Pesquisa em Educação)",
+    "issn": "1413-2478 (impreso) / 1809-449X (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Portugués",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre enseñanza y aprendizaje universitario.",
+    "observaciones": "Referente en investigación educativa brasileña.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 78,
+    "titulo": "Cadernos de Educação",
+    "area": "Educación / Brasil",
+    "caracteristicas": "Artículos sobre educación; acceso abierto; revisión por pares; en portugués; 2 números/año.",
+    "pais": "Brasil",
+    "indexacion": "SciELO, Redalyc",
+    "link": "https://periodicos.ufpel.edu.br/index.php/caduc/about/submissions",
+    "editorial": "Universidade Federal de Pelotas (UFPel)",
+    "issn": "0102-1117 (impreso) / 2178-079X (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Portugués",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – pedagogía universitaria y práctica docente en Brasil.",
+    "observaciones": "Publicación regional con impacto creciente en Brasil.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 79,
+    "titulo": "Íkala: Revista de Lenguaje y Cultura",
+    "area": "Lingüística / Educación Superior",
+    "caracteristicas": "Artículos sobre lenguaje, cultura y enseñanza; hasta 8 000 palabras; acceso abierto; revisión por pares; en español, inglés y portugués; 3 números/año.",
+    "pais": "Colombia",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://revistas.udea.edu.co/index.php/ikala/about/submissions",
+    "editorial": "Universidad de Antioquia",
+    "issn": "0123-3432 (impreso) / 2011-4564 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés, Portugués",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre enseñanza de lenguas en educación superior.",
+    "observaciones": "Indexada en Scopus; muy relevante para docentes de idiomas.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 80,
+    "titulo": "Educación y Educadores",
+    "area": "Educación Superior / Formación Docente",
+    "caracteristicas": "Artículos sobre educación y formación docente; hasta 8 000 palabras; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "Colombia",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://educacionyeducadores.unisabana.edu.co/index.php/eye/about/submissions",
+    "editorial": "Universidad de La Sabana",
+    "issn": "0123-1294 (impreso) / 2027-5358 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – formación y desarrollo docente universitario.",
+    "observaciones": "Indexada en Scopus; cobertura amplia de temas pedagógicos.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 81,
+    "titulo": "Magis: Revista Internacional de Investigación en Educación",
+    "area": "Educación Superior / Investigación",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "Colombia",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://revistas.javeriana.edu.co/index.php/MAGIS/about/submissions",
+    "editorial": "Pontificia Universidad Javeriana",
+    "issn": "2027-1174 (impreso) / 2027-1182 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre prácticas de enseñanza universitaria.",
+    "observaciones": "Perspectiva internacional; muy activa en Colombia.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 82,
+    "titulo": "Revista de la Educación Superior (RESU)",
+    "area": "Educación Superior / Argentina",
+    "caracteristicas": "Artículos sobre educación superior; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "Argentina",
+    "indexacion": "Redalyc, Latindex",
+    "link": "https://www.resu.unc.edu.ar/index.php/resu/about/submissions",
+    "editorial": "Universidad Nacional de Córdoba",
+    "issn": "0327-527X (impreso)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre docencia universitaria argentina.",
+    "observaciones": "Referente regional en Argentina en educación superior.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 83,
+    "titulo": "Praxis Educativa",
+    "area": "Educación / Argentina",
+    "caracteristicas": "Artículos sobre práctica y teoría educativa; hasta 7 000 palabras; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "Argentina",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://cerac.unlpam.edu.ar/index.php/praxis/about/submissions",
+    "editorial": "Universidad Nacional de La Pampa (UNLPam)",
+    "issn": "0328-9702 (impreso) / 2313-934X (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – reflexión sobre prácticas docentes universitarias.",
+    "observaciones": "Perspectiva crítica sobre pedagogía y curriculum.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 84,
+    "titulo": "Cuadernos de Investigación Educativa",
+    "area": "Investigación Educativa / Uruguay",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "Uruguay",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://revistas.ort.edu.uy/cuadernos-de-investigacion-educativa/about/submissions",
+    "editorial": "Universidad ORT Uruguay",
+    "issn": "1510-2432 (impreso) / 1688-9304 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre enseñanza y aprendizaje en educación superior.",
+    "observaciones": "Referente en investigación educativa universitaria en Uruguay.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 85,
+    "titulo": "Revista Electrónica Educare",
+    "area": "Educación / Costa Rica",
+    "caracteristicas": "Artículos sobre educación; hasta 6 000 palabras; acceso abierto; revisión por pares; en español; 3 números/año.",
+    "pais": "Costa Rica",
+    "indexacion": "SciELO, Redalyc, Latindex, DOAJ",
+    "link": "https://www.revistas.una.ac.cr/index.php/EDUCARE/about/submissions",
+    "editorial": "Universidad Nacional (UNA), Costa Rica",
+    "issn": "1409-4258 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – práctica pedagógica universitaria en Costa Rica.",
+    "observaciones": "Referente centroamericano; acepta artículos de toda Latinoamérica.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 86,
+    "titulo": "REICE: Revista Iberoamericana sobre Calidad, Eficacia y Cambio en Educación",
+    "area": "Calidad Educativa / Iberoamérica",
+    "caracteristicas": "Artículos sobre calidad y cambio educativo; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, SciELO, Redalyc, DOAJ, Latindex",
+    "link": "https://revistas.uam.es/reice/about/submissions",
+    "editorial": "Universidad Autónoma de Madrid (UAM)",
+    "issn": "1696-4713 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – calidad de la enseñanza universitaria en Iberoamérica.",
+    "observaciones": "Amplia difusión en toda Iberoamérica; evaluación educativa.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 87,
+    "titulo": "Educar",
+    "area": "Educación / España-Cataluña",
+    "caracteristicas": "Artículos sobre educación; hasta 8 000 palabras; acceso abierto; revisión por pares; en español y catalán; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, ERIC, Latindex, DOAJ",
+    "link": "https://revistes.uab.cat/educar/about/submissions",
+    "editorial": "Universitat Autònoma de Barcelona",
+    "issn": "0211-819X (impreso) / 2014-8801 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Catalán",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – práctica docente reflexiva en educación superior.",
+    "observaciones": "Indexada en Scopus; perspectiva catalana e iberoamericana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 88,
+    "titulo": "Revista de Educación (España)",
+    "area": "Educación / España",
+    "caracteristicas": "Artículos sobre política y práctica educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 4 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (SSCI), SciELO, ERIC",
+    "link": "https://www.educacionyfp.gob.es/revista-de-educacion/presentacion/normas-publicacion.html",
+    "editorial": "Ministerio de Educación y Formación Profesional de España",
+    "issn": "0034-8082 (impreso) / 1988-592X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre docencia universitaria en España.",
+    "observaciones": "Una de las más antiguas y prestigiosas de España; indexada en SSCI.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 89,
+    "titulo": "Aula Abierta",
+    "area": "Educación Superior / España",
+    "caracteristicas": "Artículos sobre innovación y práctica educativa; hasta 6 000 palabras; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Latindex, DOAJ",
+    "link": "https://reunido.uniovi.es/index.php/AA/about/submissions",
+    "editorial": "Universidad de Oviedo / ICE",
+    "issn": "0210-2773 (impreso) / 2444-3438 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – innovación pedagógica en educación universitaria española.",
+    "observaciones": "Publicación del ICE de la Universidad de Oviedo.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 90,
+    "titulo": "Educación XX1",
+    "area": "Educación Superior / España",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), SciELO, ERIC, Latindex",
+    "link": "https://revistas.uned.es/index.php/educacionXX1/about/submissions",
+    "editorial": "UNED (Universidad Nacional de Educación a Distancia)",
+    "issn": "1139-613X (impreso) / 2174-5374 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre enseñanza a distancia y virtual en educación superior.",
+    "observaciones": "Fuerte en e-learning y educación a distancia universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 91,
+    "titulo": "Revista Española de Pedagogía (REP)",
+    "area": "Pedagogía / España",
+    "caracteristicas": "Artículos sobre ciencias de la educación; hasta 8 000 palabras; revisión por pares; en español e inglés; 3 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), Latindex",
+    "link": "https://revistadepedagogia.org/instrucciones-autores/",
+    "editorial": "Universidad Internacional de La Rioja (UNIR) / Sociedad Española de Pedagogía",
+    "issn": "0034-9461 (impreso) / 2174-0909 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Español, Inglés",
+    "costo": "APC disponible (acceso abierto opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – teoría pedagógica y práctica docente universitaria.",
+    "observaciones": "Una de las más antiguas y reconocidas revistas pedagógicas de España.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 92,
+    "titulo": "Pixel-Bit: Revista de Medios y Educación",
+    "area": "Tecnología Educativa / España",
+    "caracteristicas": "Artículos sobre TIC y educación; hasta 6 000 palabras; acceso abierto; revisión por pares; en español e inglés; 3 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, SciELO, Latindex, DOAJ",
+    "link": "https://recyt.fecyt.es/index.php/pixel/about/submissions",
+    "editorial": "Universidad de Sevilla / Grupo Investigación Didáctica",
+    "issn": "1133-8482 (impreso) / 2171-7966 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – TIC en la práctica docente universitaria.",
+    "observaciones": "Referente en tecnología educativa en España y Latinoamérica.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 93,
+    "titulo": "Profesorado: Revista de Currículum y Formación del Profesorado",
+    "area": "Formación Docente / España",
+    "caracteristicas": "Artículos sobre currículum y formación docente; acceso abierto; revisión por pares; en español e inglés; 3 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex, DOAJ",
+    "link": "https://revistaseug.ugr.es/index.php/profesorado/about/submissions",
+    "editorial": "Universidad de Granada",
+    "issn": "1989-639X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – formación del profesorado universitario e innovación curricular.",
+    "observaciones": "Muy activa y bien indexada; referente en España.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 94,
+    "titulo": "European Journal of Higher Education",
+    "area": "Educación Superior / Europa",
+    "caracteristicas": "Artículos sobre educación superior europea; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Suiza / Europa",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=rejh20",
+    "editorial": "Taylor & Francis",
+    "issn": "2156-8235 (impreso) / 2156-8243 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – políticas y prácticas pedagógicas en educación superior europea.",
+    "observaciones": "Cubre Espacio Europeo de Educación Superior; Bolonia y más.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 95,
+    "titulo": "Scandinavian Journal of Educational Research",
+    "area": "Investigación Educativa / Escandinavia",
+    "caracteristicas": "Artículos sobre investigación educativa nórdica; hasta 8 000 palabras; revisión por pares; en inglés; 8 números/año.",
+    "pais": "Noruega / Escandinavia",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=csje20",
+    "editorial": "Taylor & Francis / Scandinavian Educational Research Association (NERA)",
+    "issn": "0031-3831 (impreso) / 1470-1170 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación sobre prácticas universitarias nórdicas.",
+    "observaciones": "Perspectiva nórdica en investigación educativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 96,
+    "titulo": "Italian Journal of Educational Technology",
+    "area": "Tecnología Educativa / Italia",
+    "caracteristicas": "Artículos sobre tecnología en educación; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés e italiano; 3 números/año.",
+    "pais": "Italia",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://ijet.itd.cnr.it/article/view/new/",
+    "editorial": "Istituto per le Tecnologie Didattiche – CNR",
+    "issn": "2532-4632 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés, Italiano",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – tecnología educativa en contextos universitarios italianos.",
+    "observaciones": "Publicada por el CNR italiano; perspectiva europea.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 97,
+    "titulo": "Journal of Academic Writing",
+    "area": "Escritura Académica",
+    "caracteristicas": "Artículos sobre escritura académica universitaria; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Finlandia / Internacional",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://e-learning.coventry.ac.uk/ojs/index.php/joaw/about/submissions",
+    "editorial": "European Association for the Teaching of Academic Writing (EATAW)",
+    "issn": "2225-8973 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – escritura académica como competencia universitaria.",
+    "observaciones": "Perspectiva europea; útil para programas de escritura universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 98,
+    "titulo": "Asia Pacific Education Review",
+    "area": "Educación Superior / Asia-Pacífico",
+    "caracteristicas": "Artículos sobre educación en Asia-Pacífico; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Corea del Sur",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.springer.com/journal/12564/submission-guidelines",
+    "editorial": "Springer / Seoul National University",
+    "issn": "1598-1037 (impreso) / 1876-407X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 190 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigaciones sobre enseñanza universitaria en Asia-Pacífico.",
+    "observaciones": "Perspectiva regional con enfoque comparativo.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 99,
+    "titulo": "Australasian Journal of Educational Technology",
+    "area": "Tecnología Educativa / Australia",
+    "caracteristicas": "Artículos sobre tecnología en educación superior; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "Australia",
+    "indexacion": "Scopus, Web of Science (ESCI), ERIC, DOAJ",
+    "link": "https://ajet.org.au/index.php/AJET/about/submissions",
+    "editorial": "Australasian Society for Computers in Learning in Tertiary Education (ASCILITE)",
+    "issn": "1449-5554 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – tecnología y prácticas pedagógicas en educación superior.",
+    "observaciones": "Muy reconocida en Australia y Nueva Zelanda.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 100,
+    "titulo": "Higher Education Quarterly",
+    "area": "Educación Superior / Reino Unido",
+    "caracteristicas": "Artículos sobre gestión y política en educación superior; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/14682273/homepage/forauthors.html",
+    "editorial": "Wiley / Society for Research into Higher Education (SRHE)",
+    "issn": "0951-5224 (impreso) / 1468-2273 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – gestión académica y pedagógica en educación superior.",
+    "observaciones": "Perspectiva organizacional y política de la educación superior.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 101,
+    "titulo": "Journal of Education and Work",
+    "area": "Educación y Trabajo / Formación",
+    "caracteristicas": "Artículos sobre relaciones educación-trabajo; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cjew20",
+    "editorial": "Taylor & Francis",
+    "issn": "1363-9080 (impreso) / 1469-9532 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – formación profesional universitaria y SoTL aplicado.",
+    "observaciones": "Cubre transición educación-mercado laboral y competencias universitarias.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 102,
+    "titulo": "Distance Education",
+    "area": "Educación a Distancia",
+    "caracteristicas": "Artículos sobre educación a distancia y en línea; hasta 8 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cdie20",
+    "editorial": "Taylor & Francis / Open and Distance Learning Association of Australia (ODLAA)",
+    "issn": "0158-7919 (impreso) / 1475-0198 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – enseñanza y aprendizaje en modalidades virtuales universitarias.",
+    "observaciones": "Referente mundial en educación a distancia; incluye MOOCs y blended learning.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 103,
+    "titulo": "Open Learning: The Journal of Open, Distance and e-Learning",
+    "area": "E-Learning / Educación Abierta",
+    "caracteristicas": "Artículos sobre educación abierta y a distancia; hasta 7 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=copl20",
+    "editorial": "Taylor & Francis / Open University UK",
+    "issn": "0268-0513 (impreso) / 1469-9958 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 800 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – prácticas docentes en entornos abiertos y virtuales.",
+    "observaciones": "Vinculada a la Open University UK; muy relevante para e-learning.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 104,
+    "titulo": "Journal of Online Learning and Teaching (JOLT)",
+    "area": "E-Learning / Práctica Docente",
+    "caracteristicas": "Artículos sobre enseñanza en línea; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, DOAJ",
+    "link": "https://jolt.merlot.org/submissions.htm",
+    "editorial": "MERLOT / California State University",
+    "issn": "1558-9528 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en entornos de aprendizaje en línea.",
+    "observaciones": "Práctica y aplicada; ideal para docentes que enseñan online.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 105,
+    "titulo": "International Journal of Online Pedagogy and Course Design",
+    "area": "E-Learning / Diseño Curricular",
+    "caracteristicas": "Artículos sobre pedagogía en línea; hasta 6 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, ERIC",
+    "link": "https://www.igi-global.com/journal/international-journal-online-pedagogy-course/1187",
+    "editorial": "IGI Global",
+    "issn": "2155-6873 (impreso) / 2155-6881 (electrónico)",
+    "cuartil": "Q4",
+    "idioma": "Inglés",
+    "costo": "APC disponible",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – diseño pedagógico y enseñanza en línea universitaria.",
+    "observaciones": "Cubre diseño instruccional, herramientas digitales y evaluación online.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 106,
+    "titulo": "International Review of Research in Open and Distributed Learning (IRRODL)",
+    "area": "E-Learning / Educación Abierta",
+    "caracteristicas": "Artículos sobre aprendizaje abierto y a distancia; hasta 10 000 palabras; acceso abierto; revisión por pares; en inglés; 5 números/año.",
+    "pais": "Canadá",
+    "indexacion": "Scopus, Web of Science (ESCI), ERIC, DOAJ",
+    "link": "https://www.irrodl.org/index.php/irrodl/about/submissions",
+    "editorial": "Athabasca University",
+    "issn": "1492-3831 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre docencia en educación abierta y a distancia.",
+    "observaciones": "Una de las más citadas en e-learning; completamente en abierto.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 107,
+    "titulo": "Language Teaching Research",
+    "area": "Lingüística / Educación Superior",
+    "caracteristicas": "Artículos sobre investigación en enseñanza de idiomas; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://journals.sagepub.com/author-instructions/LTR",
+    "editorial": "SAGE",
+    "issn": "1362-1688 (impreso) / 1477-0954 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación sobre enseñanza de lenguas en educación superior.",
+    "observaciones": "Muy relevante para docentes universitarios de idiomas e inglés como segunda lengua.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 108,
+    "titulo": "Journal of Academic Language and Learning",
+    "area": "Escritura Académica / Lingüística",
+    "caracteristicas": "Artículos sobre lenguaje académico y aprendizaje; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Australia",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://journal.aall.org.au/index.php/jall/about/submissions",
+    "editorial": "Association for Academic Language and Learning (AALL)",
+    "issn": "1835-5196 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – desarrollo de competencias académicas en estudiantes universitarios.",
+    "observaciones": "Perspectiva australiana; útil para centros de escritura universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 109,
+    "titulo": "Journal of Educational Measurement",
+    "area": "Evaluación Educativa",
+    "caracteristicas": "Artículos sobre medición y evaluación educativa; hasta 10 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/17453984/homepage/forauthors.html",
+    "editorial": "Wiley / National Council on Measurement in Education (NCME)",
+    "issn": "0022-0655 (impreso) / 1745-3984 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – medición rigurosa del aprendizaje universitario.",
+    "observaciones": "Enfoque psicométrico y metodológico en evaluación educativa.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 110,
+    "titulo": "Studies in Educational Evaluation",
+    "area": "Evaluación Educativa",
+    "caracteristicas": "Artículos sobre evaluación en educación; hasta 8 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/stuedeval/",
+    "editorial": "Elsevier",
+    "issn": "0191-491X (impreso) / 1873-6181 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – evaluación de programas universitarios y aprendizaje.",
+    "observaciones": "Cubre evaluación de impacto, aprendizaje activo y retroalimentación.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 111,
+    "titulo": "Journal of Research in Science Teaching",
+    "area": "Ciencias / Educación",
+    "caracteristicas": "Artículos sobre enseñanza de ciencias; hasta 10 000 palabras; revisión por pares; en inglés; 10 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://onlinelibrary.wiley.com/page/journal/10982736/homepage/forauthors.html",
+    "editorial": "Wiley / National Association for Research in Science Teaching (NARST)",
+    "issn": "0022-4308 (impreso) / 1098-2736 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 450 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en ciencias; investigación sobre enseñanza universitaria en STEM.",
+    "observaciones": "Una de las más citadas en educación en ciencias.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 112,
+    "titulo": "International Journal of Science Education",
+    "area": "Educación en Ciencias",
+    "caracteristicas": "Artículos sobre educación en ciencias; hasta 9 000 palabras; revisión por pares; en inglés; 18 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=tsed20",
+    "editorial": "Taylor & Francis",
+    "issn": "0950-0693 (impreso) / 1464-5289 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación sobre enseñanza de ciencias en educación universitaria.",
+    "observaciones": "Alta producción y muy citada; cubre química, física, biología y más.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 113,
+    "titulo": "Teaching of Psychology",
+    "area": "Psicología / Práctica Docente",
+    "caracteristicas": "Artículos sobre enseñanza de la psicología; hasta 5 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://journals.sagepub.com/author-instructions/TOP",
+    "editorial": "SAGE / Society for the Teaching of Psychology",
+    "issn": "0098-6283 (impreso) / 1532-8023 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en psicología universitaria; estrategias pedagógicas.",
+    "observaciones": "Publicación de la Society for the Teaching of Psychology (APA División 2).",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 114,
+    "titulo": "Pedagogy and the Human Sciences",
+    "area": "Pedagogía / Ciencias Humanas",
+    "caracteristicas": "Artículos sobre pedagogía y humanidades; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://digitalcommons.georgiasouthern.edu/phs/",
+    "editorial": "Georgia Southern University",
+    "issn": "2163-9477 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – reflexión pedagógica universitaria en humanidades.",
+    "observaciones": "Acceso libre; perspectiva filosófica y reflexiva.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 115,
+    "titulo": "International Journal of Music Education",
+    "area": "Educación Musical",
+    "caracteristicas": "Artículos sobre educación musical; hasta 7 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://journals.sagepub.com/author-instructions/IME",
+    "editorial": "SAGE / International Society for Music Education (ISME)",
+    "issn": "0255-7614 (impreso) / 1744-795X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – prácticas pedagógicas en educación musical universitaria.",
+    "observaciones": "Referente global en educación musical; perspectiva internacional.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 116,
+    "titulo": "Arts and Humanities in Higher Education",
+    "area": "Humanidades / Educación Superior",
+    "caracteristicas": "Artículos sobre enseñanza de artes y humanidades; hasta 8 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://journals.sagepub.com/author-instructions/AHH",
+    "editorial": "SAGE",
+    "issn": "1474-0222 (impreso) / 1741-265X (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 300 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en artes y humanidades; reflexión sobre práctica docente.",
+    "observaciones": "Perspectiva interdisciplinar para docentes de humanidades.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 117,
+    "titulo": "Journal of Social Work Education",
+    "area": "Trabajo Social / Educación",
+    "caracteristicas": "Artículos sobre educación en trabajo social; hasta 7 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=ujsw20",
+    "editorial": "Taylor & Francis / Council on Social Work Education (CSWE)",
+    "issn": "1043-7797 (impreso) / 2163-5811 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en formación de trabajadores sociales.",
+    "observaciones": "Referente en educación en trabajo social universitario.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 118,
+    "titulo": "Journal of Nursing Education",
+    "area": "Enfermería / Educación",
+    "caracteristicas": "Artículos sobre educación en enfermería; hasta 5 000 palabras; revisión por pares; en inglés; 12 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (ESCI), CINAHL",
+    "link": "https://www.healio.com/nursing/journals/jne",
+    "editorial": "SLACK Incorporated",
+    "issn": "0148-4834 (impreso) / 1938-2421 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 000 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en educación de enfermería universitaria.",
+    "observaciones": "Incluye simulación, práctica clínica y aprendizaje interprofesional.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 119,
+    "titulo": "Academic Psychiatry",
+    "area": "Ciencias de la Salud / Psiquiatría",
+    "caracteristicas": "Artículos sobre educación en psiquiatría; hasta 3 500 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (ESCI), PubMed",
+    "link": "https://www.springer.com/journal/40596/submission-guidelines",
+    "editorial": "Springer / American Association of Directors of Psychiatric Residency Training",
+    "issn": "1042-9670 (impreso) / 1545-7230 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en educación médica especializada en psiquiatría.",
+    "observaciones": "Incluye formación de residentes, supervisión clínica y curriculum.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 120,
+    "titulo": "European Journal of Engineering Education",
+    "area": "Ingeniería / Educación",
+    "caracteristicas": "Artículos sobre educación en ingeniería en Europa; hasta 8 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=ceee20",
+    "editorial": "Taylor & Francis / European Society for Engineering Education (SEFI)",
+    "issn": "0304-3797 (impreso) / 1469-5898 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en ingeniería; innovación pedagógica en carreras técnicas.",
+    "observaciones": "Publicación oficial de SEFI; muy reconocida en educación en ingeniería.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 121,
+    "titulo": "Vocations and Learning",
+    "area": "Educación Vocacional / Superior",
+    "caracteristicas": "Artículos sobre aprendizaje vocacional y profesional; hasta 8 000 palabras; revisión por pares; en inglés; 3 números/año.",
+    "pais": "Países Bajos",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.springer.com/journal/12186/submission-guidelines",
+    "editorial": "Springer",
+    "issn": "1874-785X (impreso) / 1874-7868 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~2 990 EUR (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – aprendizaje en entornos profesionales y universitarios.",
+    "observaciones": "Cubre aprendizaje situado, prácticas profesionales y competencias.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 122,
+    "titulo": "Journal of the Scholarship of Teaching and Learning in Communication",
+    "area": "SoTL / Comunicación",
+    "caracteristicas": "Artículos SoTL en comunicación; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://scholarworks.iu.edu/journals/index.php/jsotlc/about/submissions",
+    "editorial": "Indiana University / Basic Communication Course Annual",
+    "issn": "ISSN en trámite",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en la disciplina de comunicación universitaria.",
+    "observaciones": "Emergente pero muy específica para docentes de comunicación.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 123,
+    "titulo": "Collected Essays on Learning and Teaching (CELT)",
+    "area": "SoTL / Canadá",
+    "caracteristicas": "Ensayos sobre enseñanza y aprendizaje universitario; 2 000-5 000 palabras; acceso abierto; revisión editorial; en inglés y francés; 1 número/año.",
+    "pais": "Canadá",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://celt.uwindsor.ca/ojs/leddy/index.php/CELT/about/submissions",
+    "editorial": "Society for Teaching and Learning in Higher Education (STLHE)",
+    "issn": "1920-4760 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés, Francés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – práctica docente y SoTL en Canadá.",
+    "observaciones": "Publicación de STLHE; enfoque práctico y reflexivo.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 124,
+    "titulo": "Canadian Journal for the Scholarship of Teaching and Learning (CJSoTL)",
+    "area": "SoTL / Canadá",
+    "caracteristicas": "Artículos de investigación SoTL; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés y francés; 2 números/año.",
+    "pais": "Canadá",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://ir.lib.uwo.ca/cjsotl_rcacea/about/submissions",
+    "editorial": "Western University / Society for Teaching and Learning in Higher Education (STLHE)",
+    "issn": "1918-2902 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés, Francés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – revista canadiense dedicada exclusivamente al SoTL.",
+    "observaciones": "Bilingüe inglés-francés; muy relevante para investigadores SoTL en Canadá.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 125,
+    "titulo": "International Journal of the First Year in Higher Education",
+    "area": "Primer Año / Educación Superior",
+    "caracteristicas": "Artículos sobre transición y primer año universitario; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Australia",
+    "indexacion": "Scopus, ERIC, DOAJ",
+    "link": "https://www.firstyear.edu.au/ijfyhe/about/submissions",
+    "editorial": "First Year in Higher Education (FYHE) / Queensland University of Technology",
+    "issn": "1838-2959 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – experiencias de aprendizaje en el primer año universitario.",
+    "observaciones": "Especializada en transición y éxito estudiantil en el primer año.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 126,
+    "titulo": "Tuning Journal for Higher Education",
+    "area": "Currículo / Educación Superior",
+    "caracteristicas": "Artículos sobre competencias y curricula universitarios; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://tuningjournal.org/about/submissions",
+    "editorial": "Universidad de Deusto / Proyecto Tuning",
+    "issn": "2340-8170 (impreso) / 2386-3137 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – competencias universitarias y alineamiento curricular.",
+    "observaciones": "Vinculada al Proyecto Tuning; perspectiva europea e iberoamericana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 127,
+    "titulo": "Journal of Problem Based Learning in Higher Education",
+    "area": "Aprendizaje Basado en Problemas",
+    "caracteristicas": "Artículos sobre ABP en educación superior; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Dinamarca",
+    "indexacion": "DOAJ",
+    "link": "https://journals.aau.dk/index.php/jpbl/about/submissions",
+    "editorial": "Aalborg University Press",
+    "issn": "2246-0918 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – ABP como metodología SoTL en educación superior.",
+    "observaciones": "Dedicada al aprendizaje basado en problemas y proyectos.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 128,
+    "titulo": "Journal of Service-Learning in Higher Education",
+    "area": "Aprendizaje-Servicio",
+    "caracteristicas": "Artículos sobre aprendizaje-servicio; hasta 6 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "DOAJ, ERIC",
+    "link": "https://journals.sfu.ca/jsl/index.php/jsl/about/submissions",
+    "editorial": "Michigan Community Service Commission / NASPA",
+    "issn": "2333-0430 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – aprendizaje-servicio como práctica SoTL en universidades.",
+    "observaciones": "Experiencias de aprendizaje comunitario en educación superior.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 129,
+    "titulo": "International Journal of Work-Integrated Learning",
+    "area": "Aprendizaje Integrado al Trabajo",
+    "caracteristicas": "Artículos sobre aprendizaje integrado al trabajo; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Nueva Zelanda",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://www.ijwil.org/submit.html",
+    "editorial": "World Association for Cooperative and Work-Integrated Education (WACE)",
+    "issn": "2538-1032 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – aprendizaje en contextos laborales y prácticas universitarias.",
+    "observaciones": "Cubre pasantías, co-op y aprendizaje situado en trabajo.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 130,
+    "titulo": "Environmental Education Research",
+    "area": "Educación Ambiental / Educación Superior",
+    "caracteristicas": "Artículos sobre educación ambiental; hasta 8 000 palabras; revisión por pares; en inglés; 10 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=ceer20",
+    "editorial": "Taylor & Francis",
+    "issn": "1350-4622 (impreso) / 1469-5871 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – enseñanza de la sostenibilidad y medio ambiente en educación superior.",
+    "observaciones": "Incluye pedagogía ambiental crítica y aprendizaje transformador.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 131,
+    "titulo": "Education for Sustainability",
+    "area": "Sostenibilidad / Educación Superior",
+    "caracteristicas": "Artículos sobre educación para el desarrollo sostenible; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Internacional",
+    "indexacion": "DOAJ",
+    "link": "https://efsjournal.org/about/submissions",
+    "editorial": "Education for Sustainability Network",
+    "issn": "ISSN en tramitación",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – enseñanza universitaria orientada a sostenibilidad.",
+    "observaciones": "Emergente y muy relevante para curricula sostenibles.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 132,
+    "titulo": "International Journal of Inclusive Education",
+    "area": "Educación Inclusiva",
+    "caracteristicas": "Artículos sobre inclusión educativa; hasta 8 000 palabras; revisión por pares; en inglés; 14 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=tied20",
+    "editorial": "Taylor & Francis",
+    "issn": "1360-3116 (impreso) / 1464-5173 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – diseño universal para el aprendizaje (DUA) en educación superior.",
+    "observaciones": "Cubre diversidad, equidad e inclusión en el aula universitaria.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 133,
+    "titulo": "Journal of Diversity in Higher Education",
+    "area": "Diversidad / Educación Superior",
+    "caracteristicas": "Artículos sobre diversidad en universidades; hasta 10 000 palabras; revisión por pares; en inglés; 4 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.apa.org/pubs/journals/dhe/",
+    "editorial": "APA (American Psychological Association)",
+    "issn": "1938-8926 (impreso) / 1938-8934 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~2 700 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – equidad, diversidad e inclusión en la práctica docente universitaria.",
+    "observaciones": "Publicación de APA; referente en diversidad en educación superior.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 134,
+    "titulo": "Journal of College Science Teaching",
+    "area": "Ciencias / Práctica Docente",
+    "caracteristicas": "Artículos prácticos sobre enseñanza de ciencias en universidad; hasta 3 500 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "EE. UU.",
+    "indexacion": "ERIC, Scopus",
+    "link": "https://www.nsta.org/journal-college-science-teaching",
+    "editorial": "National Science Teaching Association (NSTA)",
+    "issn": "0047-231X (impreso) / 1943-4936 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "APC disponible para acceso abierto",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – SoTL en ciencias universitarias; estrategias activas de enseñanza.",
+    "observaciones": "Orientada a docentes universitarios de ciencias; muy práctica.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 135,
+    "titulo": "Physica Scripta – Focus on Physics Education",
+    "area": "Física / Educación",
+    "caracteristicas": "Artículos especiales de educación en física; revisión por pares; en inglés.",
+    "pais": "Reino Unido / Suecia",
+    "indexacion": "Scopus, Web of Science (SCIE)",
+    "link": "https://iopscience.iop.org/journal/1402-4896/page/2",
+    "editorial": "IOP Publishing / Royal Swedish Academy of Sciences",
+    "issn": "0031-8949 (impreso) / 1402-4896 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "APC ~1 950 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – enseñanza de física en educación superior.",
+    "observaciones": "Incluye secciones especiales de educación en física universitaria.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 136,
+    "titulo": "European Journal of Social Work",
+    "area": "Trabajo Social / Educación",
+    "caracteristicas": "Artículos sobre trabajo social y educación; hasta 7 000 palabras; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.tandfonline.com/action/authorSubmission?journalCode=cesw20",
+    "editorial": "Taylor & Francis",
+    "issn": "1369-1457 (impreso) / 1468-2664 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 050 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – formación universitaria en trabajo social.",
+    "observaciones": "Incluye investigaciones sobre supervisión y práctica profesional.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 137,
+    "titulo": "Journal of Research in Medical Education",
+    "area": "Educación Médica",
+    "caracteristicas": "Artículos sobre educación médica; acceso abierto; revisión por pares; en inglés y persa; 4 números/año.",
+    "pais": "Irán",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://jrme.ir/index.php/IJME/about/submissions",
+    "editorial": "Iran University of Medical Sciences",
+    "issn": "2251-7065 (impreso) / 2251-7073 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés, Persa",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – SoTL en educación médica universitaria con perspectiva asiática.",
+    "observaciones": "Perspectiva iraní e internacional; acceso libre.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 138,
+    "titulo": "Asian Journal of University Education (AJUE)",
+    "area": "Educación Superior / Asia",
+    "caracteristicas": "Artículos sobre educación universitaria en Asia; hasta 6 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Malasia",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://ejournals.um.edu.my/index.php/AJUE/about/submissions",
+    "editorial": "Universiti Teknologi MARA (UiTM)",
+    "issn": "1823-7797 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – prácticas pedagógicas universitarias en Asia.",
+    "observaciones": "Perspectiva asiática en investigación educativa universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 139,
+    "titulo": "Pertanika Journal of Social Sciences & Humanities",
+    "area": "Ciencias Sociales / Educación",
+    "caracteristicas": "Artículos sobre educación y ciencias sociales; hasta 8 000 palabras; acceso abierto; revisión por pares; en inglés; 4 números/año.",
+    "pais": "Malasia",
+    "indexacion": "Scopus, Web of Science (ESCI)",
+    "link": "https://www.pertanika.upm.edu.my/Pertanika%20PAPERS/JSSH/JSSH%20HOME.htm",
+    "editorial": "Universiti Putra Malaysia (UPM)",
+    "issn": "0128-7702 (impreso) / 2231-8534 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – educación superior y prácticas pedagógicas en Malasia y Asia.",
+    "observaciones": "Publicación de la Universiti Putra Malaysia.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 140,
+    "titulo": "South African Journal of Higher Education",
+    "area": "Educación Superior / África",
+    "caracteristicas": "Artículos sobre educación superior en Sudáfrica y África; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 6 números/año.",
+    "pais": "Sudáfrica",
+    "indexacion": "Scopus, DOAJ",
+    "link": "https://www.journals.ac.za/sajhe/about/submissions",
+    "editorial": "Stellenbosch University",
+    "issn": "1011-3487 (impreso) / 2519-593X (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre enseñanza universitaria en contextos africanos.",
+    "observaciones": "Perspectiva africana; incluye decolonización del currículo.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 141,
+    "titulo": "Journal of University Teaching and Learning Practice – Applied Practice",
+    "area": "SoTL / Práctica Aplicada",
+    "caracteristicas": "Artículos sobre prácticas de enseñanza aplicada; hasta 6 000 palabras; acceso abierto; revisión por pares; en inglés; publicación continua.",
+    "pais": "Australia",
+    "indexacion": "Scopus, ERIC, DOAJ",
+    "link": "https://ro.uow.edu.au/jutlp/",
+    "editorial": "University of Wollongong",
+    "issn": "1449-9789 (electrónico)",
+    "cuartil": "Q2",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – prácticas pedagógicas universitarias basadas en evidencia.",
+    "observaciones": "Muy práctica; orientada a docentes universitarios en ejercicio.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 142,
+    "titulo": "International Journal of Educational Development",
+    "area": "Desarrollo Educativo / Internacional",
+    "caracteristicas": "Artículos sobre desarrollo educativo en países en desarrollo; hasta 8 000 palabras; revisión por pares; en inglés; publicación continua.",
+    "pais": "Reino Unido",
+    "indexacion": "Scopus, Web of Science (SSCI)",
+    "link": "https://www.editorialmanager.com/ijedudev/",
+    "editorial": "Elsevier",
+    "issn": "0738-0593 (impreso) / 1873-4863 (electrónico)",
+    "cuartil": "Q1",
+    "idioma": "Inglés",
+    "costo": "APC ~3 630 USD (opcional)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – desarrollo de capacidades docentes en contextos universitarios globales.",
+    "observaciones": "Cubre educación en países en vías de desarrollo; perspectiva Norte-Sur.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 143,
+    "titulo": "Pensamiento Educativo: Revista de Investigación Latinoamericana",
+    "area": "Educación / Chile-Latinoamérica",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "Chile",
+    "indexacion": "Scopus, SciELO, Redalyc, Latindex",
+    "link": "https://pensamientoeducativo.uc.cl/index.php/pel/about/submissions",
+    "editorial": "Pontificia Universidad Católica de Chile",
+    "issn": "0719-0409 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre práctica docente universitaria en Latinoamérica.",
+    "observaciones": "Indexada en Scopus; muy reconocida en Chile y Latinoamérica.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 144,
+    "titulo": "Diálogos Pedagógicos",
+    "area": "Educación Superior / Argentina",
+    "caracteristicas": "Artículos sobre pedagogía universitaria; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "Argentina",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://revistas.bibdigital.ucc.edu.ar/index.php/dialogos/about/submissions",
+    "editorial": "Universidad Católica de Córdoba",
+    "issn": "1667-2003 (impreso) / 2524-9274 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – diálogos sobre pedagogía y didáctica universitaria.",
+    "observaciones": "Perspectiva humanista y crítica de la docencia universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 145,
+    "titulo": "Espacios en Blanco – Revista de Educación",
+    "area": "Educación Superior / Argentina",
+    "caracteristicas": "Artículos sobre ciencias de la educación; acceso abierto; revisión por pares; en español; 2 números/año.",
+    "pais": "Argentina",
+    "indexacion": "SciELO, Redalyc, Latindex",
+    "link": "https://ojs.fch.unicen.edu.ar/index.php/espacios-en-blanco/about/submissions",
+    "editorial": "Universidad Nacional del Centro de la Provincia de Buenos Aires (UNICEN)",
+    "issn": "1515-9485 (impreso) / 2313-9927 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre docencia universitaria y didáctica.",
+    "observaciones": "Perspectiva social e histórica de la educación universitaria.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 146,
+    "titulo": "Universidades",
+    "area": "Educación Superior / México-Latinoamérica",
+    "caracteristicas": "Artículos sobre educación superior; acceso abierto; revisión por pares; en español; 4 números/año.",
+    "pais": "México",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "http://www.udual.org/universidades",
+    "editorial": "UDUAL (Unión de Universidades de América Latina y el Caribe)",
+    "issn": "0041-8935 (impreso)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – política y práctica de la educación superior latinoamericana.",
+    "observaciones": "Histórica publicación de la UDUAL; perspectiva continental.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 147,
+    "titulo": "Didáctica y Educación",
+    "area": "Didáctica / Cuba",
+    "caracteristicas": "Artículos sobre didáctica y educación; acceso abierto; revisión por pares; en español; 6 números/año.",
+    "pais": "Cuba",
+    "indexacion": "Latindex, DOAJ",
+    "link": "https://revistas.uh.cu/rde/about/submissions",
+    "editorial": "Universidad de La Habana",
+    "issn": "2224-2643 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – didáctica universitaria y desarrollo del profesorado.",
+    "observaciones": "Perspectiva cubana; cubre didáctica, curriculum y evaluación.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 148,
+    "titulo": "Perspectiva Educacional",
+    "area": "Educación / Chile",
+    "caracteristicas": "Artículos sobre investigación educacional; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 3 números/año.",
+    "pais": "Chile",
+    "indexacion": "SciELO, Redalyc, Latindex",
+    "link": "https://www.perspectivaeducacional.cl/index.php/peducacional/about/submissions",
+    "editorial": "Pontificia Universidad Católica de Valparaíso (PUCV)",
+    "issn": "0716-0488 (impreso) / 0718-9729 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigación sobre prácticas pedagógicas universitarias en Chile.",
+    "observaciones": "Perspectiva chilena con apertura latinoamericana.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 149,
+    "titulo": "Zona Próxima: Revista del Instituto de Estudios en Educación",
+    "area": "Educación / Colombia",
+    "caracteristicas": "Artículos sobre ciencias de la educación; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "Colombia",
+    "indexacion": "Redalyc, Latindex, DOAJ",
+    "link": "https://rcientificas.uninorte.edu.co/index.php/zona/about/submissions",
+    "editorial": "Universidad del Norte",
+    "issn": "1657-2416 (impreso) / 2145-9444 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – investigaciones sobre enseñanza universitaria desde perspectiva colombiana.",
+    "observaciones": "Perspectiva psicoeducativa y sociocultural.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 150,
+    "titulo": "Revista de Investigación Educativa (RIE)",
+    "area": "Investigación Educativa / España",
+    "caracteristicas": "Artículos sobre investigación educativa; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), ERIC, Latindex",
+    "link": "https://revistas.um.es/rie/about/submissions",
+    "editorial": "Universidad de Murcia / Asociación Interuniversitaria de Investigación Pedagógica (AIDIPE)",
+    "issn": "0212-4068 (impreso) / 1989-9106 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – metodología de investigación sobre práctica docente universitaria.",
+    "observaciones": "Publicación de AIDIPE; referente en investigación pedagógica en España.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 151,
+    "titulo": "Bordón: Revista de Pedagogía",
+    "area": "Pedagogía / España",
+    "caracteristicas": "Artículos sobre ciencias de la educación; hasta 8 000 palabras; revisión por pares; en español e inglés; 4 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), Latindex",
+    "link": "https://recyt.fecyt.es/index.php/BORDON/about/submissions",
+    "editorial": "Sociedad Española de Pedagogía (SEP)",
+    "issn": "0210-5934 (impreso) / 2340-6577 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "APC ~200 EUR (opcional para no socios)",
+    "acceso": "Híbrida",
+    "enfoque": "Sí – investigación pedagógica y docencia universitaria.",
+    "observaciones": "Una de las revistas pedagógicas más longevas de España.",
+    "es_gratis": "pago"
+  },
+  {
+    "id": 152,
+    "titulo": "Estudios sobre Educación (ESE)",
+    "area": "Educación / España",
+    "caracteristicas": "Artículos sobre educación; hasta 8 000 palabras; acceso abierto; revisión por pares; en español e inglés; 2 números/año.",
+    "pais": "España",
+    "indexacion": "Scopus, Web of Science (ESCI), ERIC, Latindex",
+    "link": "https://revistas.unav.edu/index.php/estudios-sobre-educacion/about/submissions",
+    "editorial": "Universidad de Navarra",
+    "issn": "1578-7001 (impreso) / 2386-7779 (electrónico)",
+    "cuartil": "Q3",
+    "idioma": "Español, Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – educación universitaria, currículum y formación docente.",
+    "observaciones": "Perspectiva filosófica y humanista de la educación superior.",
+    "es_gratis": "gratis"
+  },
+  {
+    "id": 153,
+    "titulo": "Journal of the European Honors Council",
+    "area": "Educación Superior / Honors",
+    "caracteristicas": "Artículos sobre educación de excelencia y honors; hasta 7 000 palabras; acceso abierto; revisión por pares; en inglés; 2 números/año.",
+    "pais": "Países Bajos / Europa",
+    "indexacion": "DOAJ",
+    "link": "https://www.journalofeuropeanhonorscouncil.eu/about/submissions",
+    "editorial": "European Honors Council (EHC)",
+    "issn": "2468-6530 (electrónico)",
+    "cuartil": "Sin cuartil Scopus",
+    "idioma": "Inglés",
+    "costo": "Gratuita (APC: $0)",
+    "acceso": "Acceso abierto",
+    "enfoque": "Sí – pedagogía de excelencia y programas honors universitarios.",
+    "observaciones": "Perspectiva europea; programas de alta demanda académica.",
+    "es_gratis": "gratis"
+  }
+];
+        const areas = ["Aprendizaje Basado en Problemas", "Aprendizaje Integrado al Trabajo", "Aprendizaje-Servicio", "Calidad Educativa / Educación Superior", "Calidad Educativa / Iberoamérica", "Ciencias / Biología", "Ciencias / Educación", "Ciencias / Educación Química", "Ciencias / Práctica Docente", "Ciencias / Química", "Ciencias Empresariales / Educación", "Ciencias Empresariales / Educación Contable", "Ciencias Jurídicas / Educación Superior", "Ciencias Sociales / Educación", "Ciencias Sociales / Geografía", "Ciencias de la Salud", "Ciencias de la Salud / Cuba", "Ciencias de la Salud / Educación Médica", "Ciencias de la Salud / Enfermería", "Ciencias de la Salud / Psiquiatría", "Ciencias del Aprendizaje", "Currículo / Educación Superior", "Currículo / Práctica Docente", "Desarrollo Docente", "Desarrollo Educativo / Internacional", "Desarrollo Estudiantil", "Didáctica / Cuba", "Diseño Instruccional / Aprendizaje", "Diversidad / Educación Superior", "Docencia Universitaria / SoTL", "E-Learning / Diseño Curricular", "E-Learning / Educación Abierta", "E-Learning / Práctica Docente", "Educación / Argentina", "Educación / Brasil", "Educación / Chile", "Educación / Chile-Latinoamérica", "Educación / Colombia", "Educación / Costa Rica", "Educación / España", "Educación / España-Cataluña", "Educación / Investigación", "Educación / Investigación (Brasil)", "Educación Ambiental / Educación Superior", "Educación Comparada", "Educación Inclusiva", "Educación Musical", "Educación Médica", "Educación Superior", "Educación Superior / Argentina", "Educación Superior / Asia", "Educación Superior / Asia-Pacífico", "Educación Superior / Calidad", "Educación Superior / Ciencias de la Educación", "Educación Superior / Cuba", "Educación Superior / Desarrollo Docente", "Educación Superior / Docencia", "Educación Superior / España", "Educación Superior / Europa", "Educación Superior / Filosofía de la Educación", "Educación Superior / Formación Docente", "Educación Superior / Formación Profesional", "Educación Superior / Honors", "Educación Superior / Investigación", "Educación Superior / México-Latinoamérica", "Educación Superior / Política Educativa", "Educación Superior / Reino Unido", "Educación Superior / África", "Educación Transformadora", "Educación Vocacional / Superior", "Educación a Distancia", "Educación a lo Largo de la Vida", "Educación en Ciencias", "Educación y Trabajo / Formación", "Enfermería / Educación", "Escritura Académica", "Escritura Académica / Lingüística", "Evaluación Educativa", "Evaluación del Aprendizaje", "Formación Docente / Asia-Pacífico", "Formación Docente / España", "Física / Educación", "Humanidades / Educación Superior", "Ingeniería / Educación", "Ingeniería / Educación Superior", "Innovación Educativa", "Investigación Cualitativa", "Investigación Educativa", "Investigación Educativa / Escandinavia", "Investigación Educativa / España", "Investigación Educativa / Uruguay", "Lingüística / Educación Superior", "Pedagogía / Ciencias Humanas", "Pedagogía / España", "Pedagogía Crítica", "Primer Año / Educación Superior", "Práctica Docente / SoTL", "Práctica Docente Universitaria", "Práctica Reflexiva Docente", "Psicología / Educación", "Psicología / Práctica Docente", "Psicología Educativa", "Revisiones Sistemáticas / Educación", "STEM / Educación Superior", "SoTL", "SoTL / Canadá", "SoTL / Comunicación", "SoTL / Práctica Aplicada", "SoTL / Práctica Docente", "SoTL / Psicología", "Sostenibilidad / Educación Superior", "Tecnología / Comportamiento Humano", "Tecnología Educativa", "Tecnología Educativa / Australia", "Tecnología Educativa / España", "Tecnología Educativa / Italia", "Trabajo Social / Educación", "Tutoría / Desarrollo Docente"];
+        const paises = ["Argentina", "Australia", "Brasil", "Canadá", "Chile", "Colombia", "Corea del Sur", "Costa Rica", "Cuba", "Dinamarca", "EE. UU.", "España", "Finlandia / Internacional", "Internacional", "Irán", "Italia", "Malasia", "México", "Noruega / Escandinavia", "Nueva Zelanda", "Países Bajos", "Países Bajos / Europa", "Países Bajos / UNESCO", "Reino Unido", "Reino Unido / Europa", "Reino Unido / Suecia", "Sudáfrica", "Suiza", "Suiza / Europa", "Uruguay"];
+        const cuartiles = ["Q1", "Q2", "Q3", "Q4", "Sin cuartil JIF", "Sin cuartil Scopus"];
+        const indexaciones = ["DOAJ", "DOAJ, ERIC", "ERIC", "ERIC, DOAJ", "ERIC, Scopus", "ERIC, Scopus, DOAJ", "Latindex, DOAJ", "PubMed, Scopus", "Redalyc, Latindex", "Redalyc, Latindex, DOAJ", "SciELO, Latindex", "SciELO, Redalyc", "SciELO, Redalyc, Latindex", "SciELO, Redalyc, Latindex, DOAJ", "Scopus", "Scopus, APA PsycINFO", "Scopus, DOAJ", "Scopus, ERIC", "Scopus, ERIC, DOAJ", "Scopus, ERIC, DOAJ, Latindex, Dialnet", "Scopus, ERIC, Latindex, DOAJ", "Scopus, HeinOnline", "Scopus, Latindex, DOAJ", "Scopus, Redalyc, SciELO, Latindex, DOAJ", "Scopus, SciELO, Latindex, DOAJ", "Scopus, SciELO, Redalyc", "Scopus, SciELO, Redalyc, DOAJ", "Scopus, SciELO, Redalyc, DOAJ, Latindex", "Scopus, SciELO, Redalyc, Latindex", "Scopus, SciELO, Redalyc, Latindex, DOAJ", "Scopus, Web of Science (ESCI)", "Scopus, Web of Science (ESCI), CINAHL", "Scopus, Web of Science (ESCI), DOAJ", "Scopus, Web of Science (ESCI), ERIC, DOAJ", "Scopus, Web of Science (ESCI), ERIC, Latindex", "Scopus, Web of Science (ESCI), Latindex", "Scopus, Web of Science (ESCI), PubMed", "Scopus, Web of Science (ESCI), SciELO, ERIC, Latindex", "Scopus, Web of Science (SCIE)", "Scopus, Web of Science (SCIE), PubMed", "Scopus, Web of Science (SSCI)", "Scopus, Web of Science (SSCI), SciELO, ERIC"];
+        const accesos = ["Acceso abierto", "Acceso abierto (parcial)", "Híbrida", "Suscripción"];
+
+        // INICIALIZAR
+        document.addEventListener('DOMContentLoaded', function() {
+            populateFilters();
+            applyFilters();
+            updateStats();
+        });
+
+        // POBLAR FILTROS
+        function populateFilters() {
+            const areaSelect = document.getElementById('filterArea');
+            areas.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a;
+                opt.textContent = a;
+                areaSelect.appendChild(opt);
+            });
+
+            const paisSelect = document.getElementById('filterPais');
+            paises.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                paisSelect.appendChild(opt);
+            });
+
+            const cuartilSelect = document.getElementById('filterCuartil');
+            cuartiles.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                cuartilSelect.appendChild(opt);
+            });
+
+            const indexSelect = document.getElementById('filterIndexacion');
+            indexaciones.forEach(i => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i;
+                indexSelect.appendChild(opt);
+            });
+
+            const accesoSelect = document.getElementById('filterAcceso');
+            accesos.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a;
+                opt.textContent = a;
+                accesoSelect.appendChild(opt);
+            });
+        }
+
+        // APLICAR FILTROS
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterArea = document.getElementById('filterArea').value;
+            const filterPais = document.getElementById('filterPais').value;
+            const filterCuartil = document.getElementById('filterCuartil').value;
+            const filterIndexacion = document.getElementById('filterIndexacion').value;
+            const filterAcceso = document.getElementById('filterAcceso').value;
+            const filterCosto = document.getElementById('filterCosto').value;
+
+            const filtered = journals.filter(j => {
+                const matchesSearch = !searchTerm || 
+                    j.titulo.toLowerCase().includes(searchTerm) ||
+                    j.area.toLowerCase().includes(searchTerm) ||
+                    j.pais.toLowerCase().includes(searchTerm) ||
+                    j.issn.toLowerCase().includes(searchTerm) ||
+                    j.editorial.toLowerCase().includes(searchTerm) ||
+                    j.caracteristicas.toLowerCase().includes(searchTerm);
+
+                const matchesArea = !filterArea || j.area === filterArea;
+                const matchesPais = !filterPais || j.pais === filterPais;
+                const matchesCuartil = !filterCuartil || j.cuartil === filterCuartil;
+                const matchesIndexacion = !filterIndexacion || j.indexacion === filterIndexacion;
+                const matchesAcceso = !filterAcceso || j.acceso === filterAcceso;
+                const matchesCosto = !filterCosto || j.es_gratis === filterCosto;
+
+                return matchesSearch && matchesArea && matchesPais && matchesCuartil && 
+                       matchesIndexacion && matchesAcceso && matchesCosto;
+            });
+
+            renderJournals(filtered);
+            document.getElementById('resultsCount').textContent = `${filtered.length} revista${filtered.length !== 1 ? 's' : ''} encontrada${filtered.length !== 1 ? 's' : ''}`;
+        }
+
+        // LIMPIAR FILTROS
+        function clearAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterArea').value = '';
+            document.getElementById('filterPais').value = '';
+            document.getElementById('filterCuartil').value = '';
+            document.getElementById('filterIndexacion').value = '';
+            document.getElementById('filterAcceso').value = '';
+            document.getElementById('filterCosto').value = '';
+            applyFilters();
+        }
+
+        // RENDERIZAR REVISTAS
+        function renderJournals(data) {
+            const grid = document.getElementById('journalGrid');
+
+            if (data.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1 / -1;">
+                        <i class="fas fa-search"></i>
+                        <h3>No se encontraron revistas</h3>
+                        <p>Intenta ajustar los filtros o realizar una nueva búsqueda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = data.map(j => createJournalCard(j)).join('');
+        }
+
+        // CREAR TARJETA DE REVISTA
+        function createJournalCard(j) {
+            const quartilClass = j.cuartil.toLowerCase().replace(' ', '-').replace('/', '-');
+            const accessClass = j.acceso.toLowerCase().replace(' ', '-').replace('(', '').replace(')', '');
+            const isFree = j.es_gratis === 'gratis';
+
+            return `
+                <div class="journal-card" data-id="${j.id}">
+                    <div class="card-header">
+                        <div class="journal-title">${escapeHtml(j.titulo)}</div>
+                        <div class="journal-area">
+                            <i class="fas fa-tag"></i>
+                            ${escapeHtml(j.area)}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-globe-americas"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">País</div>
+                                <div class="info-value">${escapeHtml(j.pais)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Características para Autores</div>
+                                <div class="info-value">${escapeHtml(j.caracteristicas)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-building"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Editorial / Institución</div>
+                                <div class="info-value">${escapeHtml(j.editorial)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-language"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Idioma(s)</div>
+                                <div class="info-value">${escapeHtml(j.idioma)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Costo de Publicación</div>
+                                <div class="info-value">${escapeHtml(j.costo)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Indexación</div>
+                                <div class="info-value">${escapeHtml(j.indexacion)}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-lightbulb"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Enfoque SoTL</div>
+                                <div class="info-value">${escapeHtml(j.enfoque)}</div>
+                            </div>
+                        </div>
+                        ${j.observaciones ? `
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-info-circle"></i></div>
+                            <div class="info-content">
+                                <div class="info-label">Observaciones</div>
+                                <div class="info-value">${escapeHtml(j.observaciones)}</div>
+                            </div>
+                        </div>
+                        ` : ''}
+                        <div class="badges-row">
+                            <span class="badge badge-quartile ${quartilClass}">${escapeHtml(j.cuartil)}</span>
+                            <span class="badge badge-access ${accessClass}">${escapeHtml(j.acceso)}</span>
+                            <span class="badge ${isFree ? 'badge-apc' : 'badge-apc paid'}">${isFree ? '✓ Gratuita' : '💰 Con APC'}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="issn-text">${escapeHtml(j.issn)}</span>
+                        <a href="${j.link}" target="_blank" rel="noopener noreferrer" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            Enviar Trabajo
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ESCAPAR HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ACTUALIZAR ESTADÍSTICAS
+        function updateStats() {
+            document.getElementById('statTotal').textContent = journals.length;
+            document.getElementById('statQ1').textContent = journals.filter(j => j.cuartil === 'Q1').length;
+            document.getElementById('statOpen').textContent = journals.filter(j => j.acceso === 'Acceso abierto').length;
+            document.getElementById('statFree').textContent = journals.filter(j => j.es_gratis === 'gratis').length;
+            document.getElementById('statCountries').textContent = new Set(journals.map(j => j.pais)).size;
+        }
+    </script>
+</body>
+</html>
